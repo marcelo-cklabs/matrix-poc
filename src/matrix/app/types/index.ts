@@ -1,7 +1,7 @@
 export interface Cliente {
   id: string;
   nome: string;
-  cnpj: string;
+  identificacao: string;
   telefone: string;
   email: string;
   endereco: string;

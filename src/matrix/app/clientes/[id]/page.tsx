@@ -208,8 +208,8 @@ export default function ClienteDetailsPage() {
             </div>
             
             <div className="flex items-center gap-3">
-              <span className="font-medium">CNPJ:</span>
-              <Badge variant="outline">{cliente.cnpj}</Badge>
+              <span className="font-medium">Identificação:</span>
+              <Badge variant="outline">{cliente.identificacao}</Badge>
             </div>
           </CardContent>
         </Card>

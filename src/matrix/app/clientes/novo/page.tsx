@@ -16,12 +16,13 @@ import {
   Mail, 
   MapPin,
   FileText,
-  AlertCircle
+  AlertCircle,
+  Hash
 } from 'lucide-react'
 
 interface FormData {
   nome: string
-  cnpj: string
+  identificacao: string
   telefone: string
   email: string
   endereco: string
@@ -30,7 +31,7 @@ interface FormData {
 
 interface FormErrors {
   nome?: string
-  cnpj?: string
+  identificacao?: string
   telefone?: string
   email?: string
   endereco?: string
@@ -40,7 +41,7 @@ export default function NovoClientePage() {
   const router = useRouter()
   const [formData, setFormData] = useState<FormData>({
     nome: '',
-    cnpj: '',
+    identificacao: '',
     telefone: '',
     email: '',
     endereco: '',
@@ -56,10 +57,8 @@ export default function NovoClientePage() {
       newErrors.nome = 'Nome é obrigatório'
     }
 
-    if (!formData.cnpj.trim()) {
-      newErrors.cnpj = 'CNPJ é obrigatório'
-    } else if (!/^\\d{2}\\.\\d{3}\\.\\d{3}\\/\\d{4}-\\d{2}$/.test(formData.cnpj)) {
-      newErrors.cnpj = 'CNPJ deve estar no formato XX.XXX.XXX/XXXX-XX'
+    if (!formData.identificacao.trim()) {
+      newErrors.identificacao = 'Identificação é obrigatória'
     }
 
     if (!formData.telefone.trim()) {
@@ -68,7 +67,7 @@ export default function NovoClientePage() {
 
     if (!formData.email.trim()) {
       newErrors.email = 'Email é obrigatório'
-    } else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(formData.email)) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = 'Email deve ter um formato válido'
     }
 
@@ -119,17 +118,12 @@ export default function NovoClientePage() {
     }
   }
 
-  const formatCNPJ = (value: string) => {
-    const numbers = value.replace(/\\D/g, '')
-    return numbers.replace(/^(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d{2})$/, '$1.$2.$3/$4-$5')
-  }
-
   const formatPhone = (value: string) => {
-    const numbers = value.replace(/\\D/g, '')
+    const numbers = value.replace(/\D/g, '')
     if (numbers.length === 11) {
-      return numbers.replace(/^(\\d{2})(\\d{5})(\\d{4})$/, '($1) $2-$3')
+      return numbers.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3')
     } else if (numbers.length === 10) {
-      return numbers.replace(/^(\\d{2})(\\d{4})(\\d{4})$/, '($1) $2-$3')
+      return numbers.replace(/^(\d{2})(\d{4})(\d{4})$/, '($1) $2-$3')
     }
     return value
   }
@@ -185,22 +179,18 @@ export default function NovoClientePage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="cnpj">CNPJ *</Label>
+                <Label htmlFor="identificacao">Identificação *</Label>
                 <Input
-                  id="cnpj"
-                  value={formData.cnpj}
-                  onChange={(e) => {
-                    const formatted = formatCNPJ(e.target.value)
-                    handleInputChange('cnpj', formatted)
-                  }}
-                  placeholder="XX.XXX.XXX/XXXX-XX"
-                  maxLength={18}
-                  className={errors.cnpj ? 'border-destructive' : ''}
+                  id="identificacao"
+                  value={formData.identificacao}
+                  onChange={(e) => handleInputChange('identificacao', e.target.value)}
+                  placeholder="Ex: 00004"
+                  className={errors.identificacao ? 'border-destructive' : ''}
                 />
-                {errors.cnpj && (
+                {errors.identificacao && (
                   <div className="flex items-center gap-1 text-sm text-destructive">
                     <AlertCircle className="h-4 w-4" />
-                    {errors.cnpj}
+                    {errors.identificacao}
                   </div>
                 )}
               </div>

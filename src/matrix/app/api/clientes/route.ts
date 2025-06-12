@@ -5,7 +5,7 @@ import { join } from 'path';
 export async function GET() {
   try {
     // Caminho para o arquivo de dados
-    const dataPath = join(process.cwd(), '..', '..', '..', 'data', 'clientes.json');
+    const dataPath = join(process.cwd(), '..', '..', 'data', 'clientes.json');
     
     // Ler o arquivo
     const fileContent = readFileSync(dataPath, 'utf8');

@@ -19,7 +19,6 @@ export function StatusDebugComponent() {
 
   // Calcular estatísticas
   const totalUnidades = clientes.reduce((total, cliente) => total + cliente.unidades.length, 0)
-  const estadosUnicos = new Set(clientes.flatMap(c => c.unidades.map(u => u.endereco.estado))).size
   const cidadesUnicas = new Set(clientes.flatMap(c => c.unidades.map(u => u.endereco.cidade))).size
 
   const getStatusIcon = () => {
@@ -67,15 +66,15 @@ export function StatusDebugComponent() {
           </div>
           
           <div className="flex items-center gap-2">
-            <MapPin className="h-3 w-3 text-purple-500" />
-            <span className="font-medium">{estadosUnicos}</span>
-            <span className="text-muted-foreground text-xs">estados</span>
-          </div>
-          
-          <div className="flex items-center gap-2">
             <MapPin className="h-3 w-3 text-orange-500" />
             <span className="font-medium">{cidadesUnicas}</span>
             <span className="text-muted-foreground text-xs">cidades</span>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <MapPin className="h-3 w-3 text-purple-500" />
+            <span className="font-medium">BR</span>
+            <span className="text-muted-foreground text-xs">país</span>
           </div>
         </div>
 

@@ -30,7 +30,7 @@ export default function ClientesPage() {
   useEffect(() => {
     const filtered = clientes.filter(cliente =>
       cliente.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      cliente.cnpj.includes(searchTerm) ||
+      cliente.identificacao.includes(searchTerm) ||
       cliente.telefone.includes(searchTerm) ||
       cliente.email.toLowerCase().includes(searchTerm.toLowerCase())
     )
@@ -40,9 +40,6 @@ export default function ClientesPage() {
   // Calcular estatísticas
   const totalUnidades = clientes.reduce((total, cliente) => total + cliente.unidades.length, 0)
   const clientesAtivos = clientes.filter(c => c.unidades.length > 0).length
-  const estadosUnicos = new Set(
-    clientes.flatMap(c => c.unidades.map(u => u.endereco.estado))
-  ).size
 
   if (error) {
     return (
@@ -135,12 +132,20 @@ export default function ClientesPage() {
           </p>
         </div>
         
-        <Link href="/clientes/novo">
-          <Button className="gap-2">
-            <Plus className="h-4 w-4" />
-            Novo Cliente
-          </Button>
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/clientes/unidades">
+            <Button variant="outline" className="gap-2">
+              <Building2 className="h-4 w-4" />
+              Gerenciar Unidades
+            </Button>
+          </Link>
+          <Link href="/clientes/novo">
+            <Button className="gap-2">
+              <Plus className="h-4 w-4" />
+              Novo Cliente
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Status Debug */}
@@ -153,7 +158,7 @@ export default function ClientesPage() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
-                placeholder="Buscar por nome, CNPJ, telefone ou email..."
+                placeholder="Buscar por nome, identificação, telefone ou email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -206,8 +211,8 @@ export default function ClientesPage() {
             <div className="flex items-center gap-2">
               <MapPin className="h-4 w-4 text-purple-500" />
               <div>
-                <p className="text-2xl font-bold text-foreground">{estadosUnicos}</p>
-                <p className="text-xs text-muted-foreground">Estados</p>
+                <p className="text-2xl font-bold text-foreground">{totalUnidades}</p>
+                <p className="text-xs text-muted-foreground">Localização</p>
               </div>
             </div>
           </CardContent>
@@ -225,7 +230,7 @@ export default function ClientesPage() {
                     {cliente.nome}
                   </CardTitle>
                   <CardDescription className="mt-1">
-                    CNPJ: {cliente.cnpj}
+                    ID: {cliente.identificacao}
                   </CardDescription>
                 </div>
                 <Badge variant={cliente.unidades.length > 0 ? "default" : "secondary"}>

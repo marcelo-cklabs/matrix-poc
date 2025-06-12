@@ -82,7 +82,7 @@ function transformarDados(
       const cliente: Cliente = {
         id: clienteOriginal.id.toString(),
         nome: clienteOriginal.nome,
-        cnpj: clienteOriginal.identificacao || 'Não informado',
+        identificacao: clienteOriginal.identificacao || 'Não informado',
         telefone: clienteOriginal.telefone || 'Não informado',
         email: `contato@${clienteOriginal.nome.toLowerCase().replace(/\s+/g, '')}.com.br`,
         endereco: clienteOriginal.endereco || 'Endereço não informado',
@@ -133,7 +133,7 @@ function getDadosMockados(): Cliente[] {
     {
       id: '1',
       nome: 'Grupo Getan',
-      cnpj: '12.345.678/0001-90',
+      identificacao: '00004',
       telefone: '(62) 3288-1371',
       email: 'contato@grupogetan.com.br',
       endereco: 'R. 11-A, 20 - Jardim Helvecia, Aparecida de Goiânia - GO',
@@ -171,7 +171,7 @@ function getDadosMockados(): Cliente[] {
     {
       id: '2',
       nome: 'Rede Passion',
-      cnpj: '98.765.432/0001-10',
+      identificacao: 'Passion001',
       telefone: '(62) 3321-4567',
       email: 'contato@redepassion.com.br',
       endereco: 'Av. T-4, 300 - Setor Oeste, Goiânia - GO',
@@ -195,7 +195,7 @@ function getDadosMockados(): Cliente[] {
     {
       id: '3',
       nome: 'Hotel Executive',
-      cnpj: '11.222.333/0001-44',
+      identificacao: 'Executive001',
       telefone: '(62) 3234-5678',
       email: 'reservas@hotelexecutive.com.br',
       endereco: 'Rua 3, 150 - Centro, Goiânia - GO',
