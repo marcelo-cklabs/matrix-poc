@@ -1,0 +1,82 @@
+[
+  {
+    "central": true,
+    "cadastroPadrao": false,
+    "descricao": "Central",
+    "id": 1,
+    "dataCriacao": "2024-04-28T22:09:16.8147501",
+    "ultimaAlteracao": "0001-01-01T00:00:00",
+    "criadoPor": "Admin",
+    "alteradoPor": "admin"
+  },
+  {
+    "central": false,
+    "cadastroPadrao": false,
+    "descricao": "Mobee",
+    "id": 6,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "2023-12-05T20:45:02.3053675",
+    "criadoPor": "Admin",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  },
+  {
+    "central": false,
+    "cadastroPadrao": false,
+    "descricao": "Periféricos",
+    "id": 8,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "0001-01-01T00:00:00",
+    "criadoPor": "Admin",
+    "alteradoPor": "admin"
+  },
+  {
+    "central": false,
+    "cadastroPadrao": false,
+    "descricao": "Mobee Android",
+    "id": 11,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "0001-01-01T00:00:00",
+    "criadoPor": "Admin",
+    "alteradoPor": "admin"
+  },
+  {
+    "central": false,
+    "cadastroPadrao": true,
+    "descricao": "-",
+    "id": 99999,
+    "dataCriacao": "2024-04-28T22:09:16.8147541",
+    "ultimaAlteracao": "0001-01-01T00:00:00",
+    "criadoPor": "Admin",
+    "alteradoPor": "Admin"
+  },
+  {
+    "central": false,
+    "cadastroPadrao": false,
+    "descricao": "Teclado",
+    "id": 1000000000,
+    "dataCriacao": "2023-09-01T07:37:50.7505264",
+    "ultimaAlteracao": "2023-09-01T07:37:50.7757733",
+    "criadoPor": "Estevao Fonseca Veiga",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  },
+  {
+    "central": false,
+    "cadastroPadrao": false,
+    "descricao": "Isound",
+    "id": 1000001000,
+    "dataCriacao": "2023-09-29T09:18:28.896821",
+    "ultimaAlteracao": "2023-09-29T09:18:28.9233281",
+    "criadoPor": "Estevao Fonseca Veiga",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  },
+  {
+    "central": false,
+    "cadastroPadrao": false,
+    "descricao": "Mobee 485",
+    "id": 1000001001,
+    "dataCriacao": "2023-11-13T14:24:46.913334",
+    "ultimaAlteracao": "2023-11-13T14:24:46.9417081",
+    "criadoPor": "Estevao Fonseca Veiga",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  }
+]

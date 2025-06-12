@@ -1,0 +1,132 @@
+[
+  {
+    "cadastroPadrao": false,
+    "descricao": "Master",
+    "funcionalidades": null,
+    "id": 1,
+    "dataCriacao": "2024-04-28T22:09:16.693996",
+    "ultimaAlteracao": "2024-05-13T20:31:47.8638633",
+    "criadoPor": "Admin",
+    "alteradoPor": "rafael"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Admin",
+    "funcionalidades": null,
+    "id": 2,
+    "dataCriacao": "2024-04-28T22:09:16.6939971",
+    "ultimaAlteracao": "2024-05-13T22:08:11.4360102",
+    "criadoPor": "Admin",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Suporte Trainee",
+    "funcionalidades": null,
+    "id": 4,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "2024-01-23T20:44:32.6461892",
+    "criadoPor": "Admin",
+    "alteradoPor": "rafael"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Suporte N1",
+    "funcionalidades": null,
+    "id": 6,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "2024-01-23T20:44:37.6861083",
+    "criadoPor": "Admin",
+    "alteradoPor": "rafael"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Producao",
+    "funcionalidades": null,
+    "id": 8,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "2024-03-13T11:22:11.2026824",
+    "criadoPor": "Admin",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Manutencao",
+    "funcionalidades": null,
+    "id": 9,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "2024-06-12T12:00:36.4665869",
+    "criadoPor": "Admin",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Suporte N2",
+    "funcionalidades": null,
+    "id": 10,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "2024-11-07T11:44:48.4197554",
+    "criadoPor": "Admin",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Gerente Suporte",
+    "funcionalidades": null,
+    "id": 11,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "2024-01-23T20:44:52.9951695",
+    "criadoPor": "Admin",
+    "alteradoPor": "rafael"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Gerente Producao",
+    "funcionalidades": null,
+    "id": 13,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "2023-09-01T15:08:33.2923496",
+    "criadoPor": "Admin",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Estoque",
+    "funcionalidades": null,
+    "id": 14,
+    "dataCriacao": "2022-08-01T00:00:00",
+    "ultimaAlteracao": "0001-01-01T00:00:00",
+    "criadoPor": "Admin",
+    "alteradoPor": "admin"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Recepcao",
+    "funcionalidades": null,
+    "id": 15,
+    "dataCriacao": "2023-06-16T09:19:29.2383651",
+    "ultimaAlteracao": "2023-06-16T09:21:43.9326047",
+    "criadoPor": "Estevao Fonseca Veiga",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Desenvolvimento",
+    "funcionalidades": null,
+    "id": 16,
+    "dataCriacao": "2023-06-21T13:48:47.0266297",
+    "ultimaAlteracao": "2024-04-19T10:31:07.9929395",
+    "criadoPor": "Estevao Fonseca Veiga",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  },
+  {
+    "cadastroPadrao": false,
+    "descricao": "Dashboard",
+    "funcionalidades": null,
+    "id": 17,
+    "dataCriacao": "2024-05-17T14:10:14.7186737",
+    "ultimaAlteracao": "2024-05-17T14:10:14.73774",
+    "criadoPor": "Estevao Fonseca Veiga",
+    "alteradoPor": "Estevao Fonseca Veiga"
+  }
+]
