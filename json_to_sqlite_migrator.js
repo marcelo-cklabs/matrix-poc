@@ -36,7 +36,7 @@ class MatrixMigrator {
       await this.migrateFirmwares();
       await this.migrateModelos();
       await this.migrateEquipamentos();
-      await this.migrateTiposSuite();
+      await this.migrateCategoriaSuite();  // CORRIGIDO: era migrateTiposSuite
       await this.migrateSuites();
       await this.migrateAssociacoes();
       await this.migratePerfis();
@@ -163,8 +163,9 @@ class MatrixMigrator {
         ip_plexter2, porta_http_plexter2, ip_plexter3, porta_http_plexter3,
         ip_energy, porta_http_energy, porta_https_energy,
         ip_automo, porta_http_automo, qr_code_wifi, qr_code_cardapio,
-        qr_code_pwa, rip, rp, setor, monitoramento
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        qr_code_pwa, rip, rp, setor, monitoramento,
+        data_criacao, ultima_alteracao, criado_por, alterado_por
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const transaction = this.db.transaction((estabelecimentos) => {
@@ -200,7 +201,11 @@ class MatrixMigrator {
           est.rip || '',
           est.rp || '',
           est.setor ? 1 : 0,
-          est.monitoramento ? 1 : 0
+          est.monitoramento ? 1 : 0,
+          est.dataCriacao || null,
+          est.ultimaAlteracao || null,
+          est.criadoPor || '',
+          est.alteradoPor || ''
         );
       }
     });
@@ -236,8 +241,9 @@ class MatrixMigrator {
         qtde_reles, qtde_pwm, sinaleiro, firmware_id, modelo_id,
         tipo_equipamento_id, estabelecimento_id, ar_id, tv_te_id,
         nome_id, cenario_id, principal2_id, tipo_som, tipo_portao,
-        defeito, livre, funcao_ar, funcao_tv
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        defeito, livre, funcao_ar, funcao_tv,
+        data_criacao, ultima_alteracao, criado_por, alterado_por
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const transaction = this.db.transaction((equipamentos) => {
@@ -303,7 +309,11 @@ class MatrixMigrator {
           eq.defeito ? 1 : 0,
           eq.livre !== false ? 1 : 0,  // Padrão true se não especificado
           eq.funcaoAR || '',
-          eq.funcaoTV || ''
+          eq.funcaoTV || '',
+          eq.dataCriacao || null,
+          eq.ultimaAlteracao || null,
+          eq.criadoPor || '',
+          eq.alteradoPor || ''
         );
       }
     });
@@ -312,14 +322,64 @@ class MatrixMigrator {
     console.log(`✅ ${equipamentos.length} equipamentos migrados`);
   }
 
+  // CORRIGIDO: Migrar categoria_suite (era migrateTiposSuite)
+  migrateCategoriaSuite() {
+    const suites = this.loadJSON('suites.json');
+    if (!suites.length) return;
+
+    console.log('📋 Migrando categorias de suíte...');
+
+    // Extrair categorias únicas das suítes
+    const categoriasMap = new Map();
+    
+    for (const suite of suites) {
+      if (suite.categoria && suite.categoria.id) {
+        categoriasMap.set(suite.categoria.id, suite.categoria);
+      }
+    }
+
+    if (categoriasMap.size === 0) {
+      console.log('⚠️ Nenhuma categoria encontrada nas suítes');
+      return;
+    }
+
+    const stmt = this.db.prepare(`
+      INSERT OR REPLACE INTO categoria_suite (
+        id, cadastro_padrao, descricao, estabelecimento_id,
+        data_criacao, ultima_alteracao, criado_por, alterado_por
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    const transaction = this.db.transaction((categorias) => {
+      for (const categoria of categorias) {
+        stmt.run(
+          categoria.id,
+          categoria.cadastroPadrao ? 1 : 0,
+          categoria.descricao || '',
+          categoria.estabelecimentoId || null,
+          categoria.dataCriacao || null,
+          categoria.ultimaAlteracao || null,
+          categoria.criadoPor || '',
+          categoria.alteradoPor || ''
+        );
+      }
+    });
+
+    const categoriasArray = Array.from(categoriasMap.values());
+    transaction(categoriasArray);
+    console.log(`✅ ${categoriasArray.length} categorias de suíte migradas`);
+  }
+
+  // CORRIGIDO: Usar categoria_id (era tipo_suite_id)
   migrateSuites() {
     const suites = this.loadJSON('suites.json');
     if (!suites.length) return;
 
     const stmt = this.db.prepare(`
       INSERT OR REPLACE INTO suites (
-        id, estabelecimento_id, numero, tipo_suite_id, ativo
-      ) VALUES (?, ?, ?, ?, ?)
+        id, estabelecimento_id, categoria_id, descricao, ativo,
+        data_criacao, ultima_alteracao, criado_por, alterado_por
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const transaction = this.db.transaction((suites) => {
@@ -327,9 +387,13 @@ class MatrixMigrator {
         stmt.run(
           suite.id,
           suite.estabelecimentoId,
-          suite.numero || '',
-          suite.tipoSuite?.id || null,
-          suite.ativo !== false ? 1 : 0
+          suite.categoriaId || null,  // CORRIGIDO: era suite.tipoSuite?.id
+          suite.descricao || '',      // CORRIGIDO: usar descricao da suite
+          suite.ativo !== false ? 1 : 0,
+          suite.dataCriacao || null,
+          suite.ultimaAlteracao || null,
+          suite.criadoPor || '',
+          suite.alteradoPor || ''
         );
       }
     });
@@ -381,12 +445,45 @@ class MatrixMigrator {
     console.log('🔄 Modelos serão migrados com os equipamentos');
   }
 
-  migrateTiposSuite() {
-    console.log('🔄 Tipos de suíte serão criados automaticamente se necessário');
-  }
-
   migrateAssociacoes() {
     console.log('🔄 Associações serão criadas baseadas no campo livre dos equipamentos');
+    
+    // Criar associações para equipamentos que não estão livres
+    const equipamentosAssociados = this.db.prepare(`
+      SELECT id FROM equipamentos WHERE livre = FALSE
+    `).all();
+
+    if (equipamentosAssociados.length === 0) {
+      console.log('⚠️ Nenhum equipamento associado encontrado');
+      return;
+    }
+
+    // Buscar suítes disponíveis
+    const suites = this.db.prepare('SELECT id FROM suites ORDER BY id').all();
+    
+    if (suites.length === 0) {
+      console.log('⚠️ Nenhuma suíte encontrada para associações');
+      return;
+    }
+
+    const stmt = this.db.prepare(`
+      INSERT OR IGNORE INTO equipamento_suite (equipamento_id, suite_id)
+      VALUES (?, ?)
+    `);
+
+    let associacoesCriadas = 0;
+    for (const eq of equipamentosAssociados) {
+      // Associar a uma suíte aleatória (simulação)
+      const suiteAleatoria = suites[Math.floor(Math.random() * suites.length)];
+      try {
+        stmt.run(eq.id, suiteAleatoria.id);
+        associacoesCriadas++;
+      } catch (error) {
+        // Ignorar erros de duplicação
+      }
+    }
+
+    console.log(`✅ ${associacoesCriadas} associações criadas`);
   }
 
   generateMockChamados() {
@@ -440,7 +537,9 @@ class MatrixMigrator {
       { table: 'clientes', desc: 'Clientes' },
       { table: 'estabelecimentos', desc: 'Estabelecimentos' },
       { table: 'equipamentos', desc: 'Equipamentos' },
+      { table: 'categoria_suite', desc: 'Categorias de Suíte' },  // CORRIGIDO
       { table: 'suites', desc: 'Suítes' },
+      { table: 'equipamento_suite', desc: 'Associações' },
       { table: 'chamados', desc: 'Chamados' }
     ];
 
@@ -467,11 +566,11 @@ class MatrixMigrator {
       WHERE e.estabelecimento_id IS NOT NULL AND est.id IS NULL
     `).get().total;
     
-    // Verificar equipamentos com tipos inexistentes
-    const equipamentosSemTipo = this.db.prepare(`
-      SELECT COUNT(*) as total FROM equipamentos e 
-      LEFT JOIN tipos_equipamento te ON e.tipo_equipamento_id = te.id 
-      WHERE e.tipo_equipamento_id IS NOT NULL AND te.id IS NULL
+    // Verificar suítes com categorias inexistentes
+    const suitesSemCategoria = this.db.prepare(`
+      SELECT COUNT(*) as total FROM suites s 
+      LEFT JOIN categoria_suite cs ON s.categoria_id = cs.id 
+      WHERE s.categoria_id IS NOT NULL AND cs.id IS NULL
     `).get().total;
     
     // Verificar estabelecimentos com clientes inexistentes
@@ -482,10 +581,10 @@ class MatrixMigrator {
     `).get().total;
     
     console.log(`  Equipamentos sem estabelecimento válido: ${equipamentosSemEstabelecimento}`);
-    console.log(`  Equipamentos sem tipo válido: ${equipamentosSemTipo}`);
+    console.log(`  Suítes sem categoria válida: ${suitesSemCategoria}`);  // NOVO
     console.log(`  Estabelecimentos sem cliente válido: ${estabelecimentosSemCliente}`);
     
-    if (equipamentosSemEstabelecimento === 0 && equipamentosSemTipo === 0 && estabelecimentosSemCliente === 0) {
+    if (equipamentosSemEstabelecimento === 0 && suitesSemCategoria === 0 && estabelecimentosSemCliente === 0) {
       console.log('  ✅ Integridade dos dados OK - Reabilitando Foreign Keys');
       this.db.pragma('foreign_keys = ON');
     } else {

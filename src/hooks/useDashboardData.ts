@@ -8,7 +8,7 @@ export function useDashboardData() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Simular carregamento de dados
+    // Carregar dados do SQLite via API
     const loadData = async () => {
       setLoading(true)
       
@@ -16,8 +16,8 @@ export function useDashboardData() {
         // Simular delay de API
         await new Promise(resolve => setTimeout(resolve, 500))
         
-        // Carregar dados do arquivo JSON específico do dashboard
-        const response = await fetch('/data/mock-data-dashboard.json')
+        // Carregar dados do dashboard via SQLite
+        const response = await fetch('/api/dashboard')
         if (!response.ok) {
           throw new Error('Erro ao carregar dados do dashboard')
         }

@@ -1,38 +1,47 @@
 import { NextResponse } from 'next/server';
-import { readFileSync, existsSync } from 'fs';
-import { join } from 'path';
+import { query } from '@/lib/database';
 
 export async function GET() {
   try {
-    // Caminho para o arquivo de dados (relativo à raiz do projeto)
-    const dataPath = join(process.cwd(), 'public', 'data', 'suites.json');
-    
-    // Debug: verificar se o arquivo existe
-    console.log('Tentando ler arquivo:', dataPath);
-    console.log('Arquivo existe:', existsSync(dataPath));
-    console.log('Diretório atual (process.cwd()):', process.cwd());
-    
-    if (!existsSync(dataPath)) {
-      console.error('Arquivo não encontrado:', dataPath);
-      return NextResponse.json(
-        { error: 'Arquivo de dados não encontrado', path: dataPath },
-        { status: 404 }
-      );
-    }
-    
-    // Ler o arquivo
-    const fileContent = readFileSync(dataPath, 'utf8');
-    const suites = JSON.parse(fileContent);
+    // Query para buscar suítes com categorias (corrigido)
+    const suites = query(`
+      SELECT 
+        s.id,
+        s.estabelecimento_id as estabelecimentoId,
+        s.descricao,
+        s.categoria_id as categoriaId,
+        s.ativo,
+        cs.descricao as categoriaNome,
+        cs.cadastro_padrao as categoriaPadrao
+      FROM suites s
+      LEFT JOIN categoria_suite cs ON s.categoria_id = cs.id
+      WHERE s.ativo = 1
+      ORDER BY s.estabelecimento_id, s.id
+    `);
 
-    console.log('Suítes carregadas com sucesso:', suites.length);
-    return NextResponse.json(suites);
+    // Formatar para compatibilidade com a estrutura anterior
+    const suitesFormatadas = suites.map((s: any) => ({
+      id: s.id,
+      estabelecimentoId: s.estabelecimentoId,
+      numero: s.descricao || `Suite ${s.id}`, // Mapeamento temporário
+      ativo: s.ativo === 1,
+      categoriaId: s.categoriaId,
+      categoria: s.categoriaId ? {
+        id: s.categoriaId,
+        nome: s.categoriaNome || 'Sem categoria',
+        descricao: s.categoriaNome || 'Sem categoria',
+        cadastroPadrao: s.categoriaPadrao === 1
+      } : null
+    }));
+
+    console.log('Suítes carregadas do SQLite:', suitesFormatadas.length);
+    return NextResponse.json(suitesFormatadas);
   } catch (error) {
-    console.error('Erro ao ler arquivo de suítes:', error);
+    console.error('Erro ao carregar suítes do SQLite:', error);
     return NextResponse.json(
       { 
         error: 'Erro ao carregar dados de suítes',
-        details: error instanceof Error ? error.message : 'Erro desconhecido',
-        cwd: process.cwd()
+        details: error instanceof Error ? error.message : 'Erro desconhecido'
       },
       { status: 500 }
     );

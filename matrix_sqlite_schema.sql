@@ -157,20 +157,26 @@ CREATE TABLE equipamentos (
     FOREIGN KEY (estabelecimento_id) REFERENCES estabelecimentos(id)
 );
 
--- 8. Tipos de Suíte
-CREATE TABLE tipos_suite (
+-- 8. Categoria de Suíte (CORRIGIDO: era tipos_suite)
+CREATE TABLE categoria_suite (
     id INTEGER PRIMARY KEY,
-    nome TEXT NOT NULL,              -- "Standard", "Luxo", "Presidencial"
-    descricao TEXT,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP
+    cadastro_padrao BOOLEAN DEFAULT FALSE,
+    descricao TEXT NOT NULL,         -- "CHICAGO", "PARIS", "STANDARD"
+    estabelecimento_id INTEGER,      -- Categorias podem ser específicas por estabelecimento
+    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    ultima_alteracao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    criado_por TEXT,
+    alterado_por TEXT,
+    
+    FOREIGN KEY (estabelecimento_id) REFERENCES estabelecimentos(id)
 );
 
--- 9. Suítes
+-- 9. Suítes (CORRIGIDO: tipo_suite_id → categoria_id)
 CREATE TABLE suites (
     id INTEGER PRIMARY KEY,
     estabelecimento_id INTEGER NOT NULL,
-    numero TEXT NOT NULL,
-    tipo_suite_id INTEGER,
+    categoria_id INTEGER,           -- CORRIGIDO: era tipo_suite_id
+    descricao TEXT,                 -- "Apartamento 1", "Suite 101"
     ativo BOOLEAN DEFAULT TRUE,
     data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     ultima_alteracao DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -178,8 +184,7 @@ CREATE TABLE suites (
     alterado_por TEXT,
     
     FOREIGN KEY (estabelecimento_id) REFERENCES estabelecimentos(id),
-    FOREIGN KEY (tipo_suite_id) REFERENCES tipos_suite(id),
-    UNIQUE(estabelecimento_id, numero)  -- Número único por estabelecimento
+    FOREIGN KEY (categoria_id) REFERENCES categoria_suite(id)  -- CORRIGIDO
 );
 
 -- 10. Associações Equipamento-Suíte
@@ -233,6 +238,8 @@ CREATE INDEX idx_equipamentos_mac ON equipamentos(mac_address);
 CREATE INDEX idx_equipamentos_estabelecimento ON equipamentos(estabelecimento_id);
 CREATE INDEX idx_equipamentos_livre ON equipamentos(livre);
 CREATE INDEX idx_suites_estabelecimento ON suites(estabelecimento_id);
+CREATE INDEX idx_suites_categoria ON suites(categoria_id);  -- NOVO
+CREATE INDEX idx_categoria_suite_estabelecimento ON categoria_suite(estabelecimento_id);  -- NOVO
 CREATE INDEX idx_equipamento_suite_equipamento ON equipamento_suite(equipamento_id);
 CREATE INDEX idx_equipamento_suite_suite ON equipamento_suite(suite_id);
 CREATE INDEX idx_chamados_status ON chamados(status);
@@ -261,3 +268,20 @@ LEFT JOIN suites s ON est.id = s.estabelecimento_id
 LEFT JOIN equipamentos e ON est.id = e.estabelecimento_id
 LEFT JOIN chamados ch ON c.id = ch.cliente_id
 GROUP BY c.id, c.descricao;
+
+-- VIEW para suítes com categoria (NOVA)
+CREATE VIEW v_suites_com_categoria AS
+SELECT 
+    s.id,
+    s.estabelecimento_id,
+    s.descricao as suite_descricao,
+    s.ativo,
+    cs.id as categoria_id,
+    cs.descricao as categoria_descricao,
+    cs.cadastro_padrao as categoria_padrao,
+    est.nome as estabelecimento_nome,
+    c.nome as cliente_nome
+FROM suites s
+LEFT JOIN categoria_suite cs ON s.categoria_id = cs.id
+JOIN estabelecimentos est ON s.estabelecimento_id = est.id
+JOIN clientes c ON est.cliente_id = c.id;
