@@ -3,11 +3,11 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { Cliente, Unidade } from '../../../../../types'
-import { useRealData } from '../../../../../hooks/useRealData'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../../../../components/ui/card'
-import { Button } from '../../../../../components/ui/button'
-import { Badge } from '../../../../../components/ui/badge'
+import { Cliente, Unidade } from '@/types'
+import { useRealData } from '@/hooks/useRealData'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { 
   ArrowLeft,
   Building2, 
@@ -295,7 +295,7 @@ export default function DetalhesUnidadePage() {
             <CardContent className="space-y-3">
               <div>
                 <p className="font-medium">{cliente.nome}</p>
-                <p className="text-sm text-muted-foreground">{cliente.cnpj}</p>
+                <p className="text-sm text-muted-foreground">{cliente.identificacao}</p>
               </div>
               
               <div className="space-y-2">

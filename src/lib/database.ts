@@ -32,7 +32,7 @@ export function queryOne<T = any>(sql: string, params: any[] = []): T | null {
 }
 
 // Execute para comandos que não retornam dados
-export function execute(sql: string, params: any[] = []): { changes: number; lastInsertRowid: number } {
+export function execute(sql: string, params: any[] = []): { changes: number; lastInsertRowid: number | bigint } {
   const db = getDatabase();
   try {
     const stmt = db.prepare(sql);

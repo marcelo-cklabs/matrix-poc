@@ -1,4 +1,4 @@
-import { Cliente, Unidade, Suite, TipoSuite, Equipamento, Chamado, DashboardStats } from '../types'
+import { Cliente, Unidade, Suite, TipoSuite, Equipamento, Chamado, DashboardStats } from '@/types'
 
 // Interfaces para os dados do SQLite
 interface ClienteRaw {

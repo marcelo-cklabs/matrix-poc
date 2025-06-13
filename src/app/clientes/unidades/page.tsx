@@ -167,6 +167,7 @@ export default function GerenciarUnidadesPage() {
     }
 
     carregarDados()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Função para carregar suítes de uma unidade específica
@@ -175,131 +176,131 @@ export default function GerenciarUnidadesPage() {
     setSuitesDialogOpen(true)
   }
 
-  // Função para transformar dados SQLite para estrutura do Matrix (CORRIGIDA)
-  const transformarDados = (clientesOriginais: ClienteOriginal[], estabelecimentosOriginais: EstabelecimentoOriginal[], suitesReais: SuiteReal[] = []): Cliente[] => {
-    const clientesMap = new Map<number, Cliente>()
+// Função para gerar email baseado no nome
+const gerarEmail = (nome: string): string => {
+  const dominio = nome.toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
+    .substring(0, 10)
+  return `contato@${dominio}.com.br`
+}
 
-    // Primeiro, criar os clientes únicos
-    clientesOriginais.forEach(clienteOriginal => {
-      if (!clientesMap.has(clienteOriginal.id)) {
-        clientesMap.set(clienteOriginal.id, {
-          id: String(clienteOriginal.id),
-          nome: clienteOriginal.nome,
-          identificacao: clienteOriginal.identificacao || `ID${clienteOriginal.id}`,
-          telefone: clienteOriginal.telefone || '(00) 0000-0000',
-          email: gerarEmail(clienteOriginal.nome),
-          endereco: clienteOriginal.endereco || 'Endereço não informado',
-          unidades: []
-        })
-      }
+// Função para gerar suítes fictícias (só quando não há dados reais)
+const gerarSuitesFicticias = (estabelecimentoId: number): Suite[] => {
+  const suites: Suite[] = []
+  const quantidadeSuites = Math.floor(Math.random() * 15) + 5 // Entre 5 e 20 suítes
+  
+  console.log(`Gerando ${quantidadeSuites} suítes fictícias para estabelecimento ${estabelecimentoId}`)
+  
+  for (let i = 1; i <= quantidadeSuites; i++) {
+    suites.push({
+      id: `suite-ficticia-${estabelecimentoId}-${i}`,
+      numero: i.toString().padStart(3, '0'),
+      tipo: i % 4 === 0 ? 'Presidencial' : i % 3 === 0 ? 'Luxo' : 'Standard',
+      status: Math.random() > 0.8 ? 'ocupada' : Math.random() > 0.9 ? 'manutencao' : 'disponivel',
+      equipamentosCount: Math.floor(Math.random() * 5) + 1,
+      ativo: true,
+      dataCriacao: new Date().toISOString(),
+      estabelecimentoId
     })
-
-    // Processar estabelecimentos (unidades)
-    estabelecimentosOriginais.forEach(estabelecimento => {
-      const cliente = clientesMap.get(estabelecimento.clienteId)
-      if (cliente && estabelecimento.ativo) {
-        
-        // Buscar suítes reais do estabelecimento (CORRIGIDO)
-        const suitesDoEstabelecimento = suitesReais.filter(s => s.estabelecimentoId === estabelecimento.id)
-        
-        console.log(`Estabelecimento ${estabelecimento.nome}: ${suitesDoEstabelecimento.length} suítes encontradas`)
-        
-        let suites: Suite[]
-        if (suitesDoEstabelecimento.length > 0) {
-          // Usar suítes reais do SQLite (CORRIGIDO)
-          suites = suitesDoEstabelecimento.map(suiteReal => {
-            const id = String(suiteReal.id)
-            const numero = suiteReal.numero || `Suite ${suiteReal.id}` // CORRIGIDO: usar numero real
-            const tipo = suiteReal.categoria?.nome || suiteReal.categoria?.descricao || 'Standard' // CORRIGIDO: usar categoria real
-            const ativo = suiteReal.ativo !== false
-            
-            // Definir status baseado na situação da suíte
-            let status: 'disponivel' | 'ocupada' | 'manutencao'
-            if (!ativo) {
-              status = 'manutencao'
-            } else {
-              // Simular status para demonstração (em produção seria baseado em dados reais)
-              const random = Math.random()
-              status = random > 0.7 ? 'ocupada' : random > 0.9 ? 'manutencao' : 'disponivel'
-            }
-            
-            // Simular contagem de equipamentos por suíte (será substituído por dados reais depois)
-            const equipamentosCount = Math.floor(Math.random() * 5) + 1
-            
-            return {
-              id,
-              numero,
-              tipo,
-              status,
-              equipamentosCount,
-              ativo,
-              dataCriacao: new Date().toISOString(),
-              estabelecimentoId: suiteReal.estabelecimentoId
-            }
-          })
-        
-        } else {
-          // Gerar suítes fictícias apenas se não houver suítes reais
-          console.log(`Gerando suítes fictícias para ${estabelecimento.nome}`)
-          suites = gerarSuitesFicticias(estabelecimento.id)
-        }
-
-        const unidade: Unidade = {
-          id: String(estabelecimento.id),
-          nome: estabelecimento.nome,
-          endereco: estabelecimento.endereco || 'Endereço não informado',
-          telefone: estabelecimento.telefone || cliente.telefone,
-          suites,
-          serviceToken: estabelecimento.serviceToken || '',
-          ativo: estabelecimento.ativo,
-          monitoramento: estabelecimento.monitoramento || false
-        }
-
-        cliente.unidades.push(unidade)
-      }
-    })
-
-    const clientesResultado = Array.from(clientesMap.values()).filter(cliente => cliente.unidades.length > 0)
-    
-    console.log('Transformação concluída:', {
-      clientes: clientesResultado.length,
-      totalUnidades: clientesResultado.reduce((acc, c) => acc + c.unidades.length, 0),
-      totalSuites: clientesResultado.reduce((acc, c) => acc + c.unidades.reduce((acc2, u) => acc2 + u.suites.length, 0), 0)
-    })
-    
-    return clientesResultado
   }
+  
+  return suites
+}
 
-  // Função para gerar email baseado no nome
-  const gerarEmail = (nome: string): string => {
-    const dominio = nome.toLowerCase()
-      .replace(/[^a-z0-9]/g, '')
-      .substring(0, 10)
-    return `contato@${dominio}.com.br`
-  }
+// Função para transformar dados SQLite para estrutura do Matrix (CORRIGIDA)
+const transformarDados = (clientesOriginais: ClienteOriginal[], estabelecimentosOriginais: EstabelecimentoOriginal[], suitesReais: SuiteReal[] = []): Cliente[] => {
+  const clientesMap = new Map<number, Cliente>()
 
-  // Função para gerar suítes fictícias (só quando não há dados reais)
-  const gerarSuitesFicticias = (estabelecimentoId: number): Suite[] => {
-    const suites: Suite[] = []
-    const quantidadeSuites = Math.floor(Math.random() * 15) + 5 // Entre 5 e 20 suítes
-    
-    console.log(`Gerando ${quantidadeSuites} suítes fictícias para estabelecimento ${estabelecimentoId}`)
-    
-    for (let i = 1; i <= quantidadeSuites; i++) {
-      suites.push({
-        id: `suite-ficticia-${estabelecimentoId}-${i}`,
-        numero: i.toString().padStart(3, '0'),
-        tipo: i % 4 === 0 ? 'Presidencial' : i % 3 === 0 ? 'Luxo' : 'Standard',
-        status: Math.random() > 0.8 ? 'ocupada' : Math.random() > 0.9 ? 'manutencao' : 'disponivel',
-        equipamentosCount: Math.floor(Math.random() * 5) + 1,
-        ativo: true,
-        dataCriacao: new Date().toISOString(),
-        estabelecimentoId
+  // Primeiro, criar os clientes únicos
+  clientesOriginais.forEach(clienteOriginal => {
+    if (!clientesMap.has(clienteOriginal.id)) {
+      clientesMap.set(clienteOriginal.id, {
+        id: String(clienteOriginal.id),
+        nome: clienteOriginal.nome,
+        identificacao: clienteOriginal.identificacao || `ID${clienteOriginal.id}`,
+        telefone: clienteOriginal.telefone || '(00) 0000-0000',
+        email: gerarEmail(clienteOriginal.nome),
+        endereco: clienteOriginal.endereco || 'Endereço não informado',
+        unidades: []
       })
     }
-    
-    return suites
-  }
+  })
+
+  // Processar estabelecimentos (unidades)
+  estabelecimentosOriginais.forEach(estabelecimento => {
+    const cliente = clientesMap.get(estabelecimento.clienteId)
+    if (cliente && estabelecimento.ativo) {
+      
+      // Buscar suítes reais do estabelecimento (CORRIGIDO)
+      const suitesDoEstabelecimento = suitesReais.filter(s => s.estabelecimentoId === estabelecimento.id)
+      
+      console.log(`Estabelecimento ${estabelecimento.nome}: ${suitesDoEstabelecimento.length} suítes encontradas`)
+      
+      let suites: Suite[]
+      if (suitesDoEstabelecimento.length > 0) {
+        // Usar suítes reais do SQLite (CORRIGIDO)
+        suites = suitesDoEstabelecimento.map(suiteReal => {
+          const id = String(suiteReal.id)
+          const numero = suiteReal.numero || `Suite ${suiteReal.id}` // CORRIGIDO: usar numero real
+          const tipo = suiteReal.categoria?.nome || suiteReal.categoria?.descricao || 'Standard' // CORRIGIDO: usar categoria real
+          const ativo = suiteReal.ativo !== false
+          
+          // Definir status baseado na situação da suíte
+          let status: 'disponivel' | 'ocupada' | 'manutencao'
+          if (!ativo) {
+            status = 'manutencao'
+          } else {
+            // Simular status para demonstração (em produção seria baseado em dados reais)
+            const random = Math.random()
+            status = random > 0.7 ? 'ocupada' : random > 0.9 ? 'manutencao' : 'disponivel'
+          }
+          
+          // Simular contagem de equipamentos por suíte (será substituído por dados reais depois)
+          const equipamentosCount = Math.floor(Math.random() * 5) + 1
+          
+          return {
+            id,
+            numero,
+            tipo,
+            status,
+            equipamentosCount,
+            ativo,
+            dataCriacao: new Date().toISOString(),
+            estabelecimentoId: suiteReal.estabelecimentoId
+          }
+        })
+      
+      } else {
+        // Gerar suítes fictícias apenas se não houver suítes reais
+        console.log(`Gerando suítes fictícias para ${estabelecimento.nome}`)
+        suites = gerarSuitesFicticias(estabelecimento.id)
+      }
+
+      const unidade: Unidade = {
+        id: String(estabelecimento.id),
+        nome: estabelecimento.nome,
+        endereco: estabelecimento.endereco || 'Endereço não informado',
+        telefone: estabelecimento.telefone || cliente.telefone,
+        suites,
+        serviceToken: estabelecimento.serviceToken || '',
+        ativo: estabelecimento.ativo,
+        monitoramento: estabelecimento.monitoramento || false
+      }
+
+      cliente.unidades.push(unidade)
+    }
+  })
+
+  const clientesResultado = Array.from(clientesMap.values()).filter(cliente => cliente.unidades.length > 0)
+  
+  console.log('Transformação concluída:', {
+    clientes: clientesResultado.length,
+    totalUnidades: clientesResultado.reduce((acc, c) => acc + c.unidades.length, 0),
+    totalSuites: clientesResultado.reduce((acc, c) => acc + c.unidades.reduce((acc2, u) => acc2 + u.suites.length, 0), 0)
+  })
+  
+  return clientesResultado
+}
 
   // Obter unidades do cliente selecionado
   const unidadesDoCliente = useMemo(() => {

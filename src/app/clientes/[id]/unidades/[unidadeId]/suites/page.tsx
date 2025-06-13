@@ -3,12 +3,12 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { Cliente, Unidade, Suite } from '../../../../../../types'
-import { useRealData } from '../../../../../../hooks/useRealData'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../../../../../components/ui/card'
-import { Button } from '../../../../../../components/ui/button'
-import { Input } from '../../../../../../components/ui/input'
-import { Badge } from '../../../../../../components/ui/badge'
+import { Cliente, Unidade, Suite } from '@/types'
+import { useRealData } from '@/hooks/useRealData'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Badge } from '@/components/ui/badge'
 import { 
   ArrowLeft,
   Building2, 
