@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from 'react'
 import { DashboardStats } from '../types'
-import mockData from '../app/data/mock-data.json'
 
 export function useDashboardData() {
   const [stats, setStats] = useState<DashboardStats | null>(null)
@@ -13,10 +12,18 @@ export function useDashboardData() {
     const loadData = async () => {
       setLoading(true)
       
-      // Simular delay de API
-      await new Promise(resolve => setTimeout(resolve, 500))
-      
-      const { clientes, chamados, equipamentos } = mockData
+      try {
+        // Simular delay de API
+        await new Promise(resolve => setTimeout(resolve, 500))
+        
+        // Carregar dados do arquivo JSON
+        const response = await fetch('/data/mock-data.json')
+        if (!response.ok) {
+          throw new Error('Erro ao carregar dados')
+        }
+        
+        const mockData = await response.json()
+        const { clientes, chamados, equipamentos } = mockData
       
       // Calcular total de chamados abertos
       const totalChamadosAbertos = chamados.filter(
@@ -58,8 +65,12 @@ export function useDashboardData() {
         clientesComPaineisNaoAssociados: distribuicaoPaineis
       }
 
-      setStats(dashboardStats)
-      setLoading(false)
+        setStats(dashboardStats)
+        setLoading(false)
+      } catch (error) {
+        console.error('Erro ao carregar dados do dashboard:', error)
+        setLoading(false)
+      }
     }
 
     loadData()

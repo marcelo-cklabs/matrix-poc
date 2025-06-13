@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
-import { useRealData } from '../../../hooks/useRealData'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Input } from '../../../components/ui/input'
@@ -32,6 +31,30 @@ import {
   Eye
 } from 'lucide-react'
 
+// Interfaces baseadas nos dados reais
+interface ClienteOriginal {
+  id: number
+  nome: string
+  telefone: string
+  endereco: string
+  identificacao: string
+  descricao: string
+}
+
+interface EstabelecimentoOriginal {
+  id: number
+  clienteId: number
+  nome: string
+  telefone: string
+  endereco: string
+  cliente: ClienteOriginal
+  fullName: string
+  ativo: boolean
+  serviceToken: string
+  monitoramento: boolean
+}
+
+// Interfaces para exibição
 interface Suite {
   id: string
   numero: string
@@ -43,16 +66,12 @@ interface Suite {
 interface Unidade {
   id: string
   nome: string
-  endereco: {
-    rua: string
-    numero: string
-    bairro: string
-    cidade: string
-    estado: string
-    cep: string
-  }
+  endereco: string
   telefone: string
   suites: Suite[]
+  serviceToken: string
+  ativo: boolean
+  monitoramento: boolean
 }
 
 interface Cliente {
@@ -66,59 +85,122 @@ interface Cliente {
 }
 
 export default function GerenciarUnidadesPage() {
-  const { clientes, loading, error } = useRealData()
+  const [clientes, setClientes] = useState<Cliente[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [clienteSelecionado, setClienteSelecionado] = useState<string>('')
   const [searchTerm, setSearchTerm] = useState('')
   const [filteredUnidades, setFilteredUnidades] = useState<Unidade[]>([])
 
-  // Simular dados de unidades e suítes baseados nos estabelecimentos
-  const gerarUnidadesDoCliente = (cliente: any): Unidade[] => {
-    const unidades: Unidade[] = []
-    
-    // Para cada cliente, vamos criar algumas unidades baseadas nos estabelecimentos
-    const estabelecimentos = [
-      { nome: `${cliente.nome} - Unidade Centro`, telefone: cliente.telefone, suites: 25 },
-      { nome: `${cliente.nome} - Unidade Norte`, telefone: cliente.telefone, suites: 18 },
-      { nome: `${cliente.nome} - Unidade Sul`, telefone: cliente.telefone, suites: 32 }
-    ]
+  // Carregar dados reais dos estabelecimentos
+  useEffect(() => {
+    const carregarDados = async () => {
+      try {
+        setLoading(true)
+        setError(null)
 
-    estabelecimentos.forEach((estab, index) => {
-      const suites: Suite[] = []
-      
-      // Gerar suítes para cada unidade
-      for (let i = 1; i <= estab.suites; i++) {
-        suites.push({
-          id: `suite-${cliente.id}-${index}-${i}`,
-          numero: i.toString().padStart(3, '0'),
-          tipo: i % 4 === 0 ? 'Presidencial' : i % 3 === 0 ? 'Luxo' : 'Standard',
-          status: Math.random() > 0.8 ? 'ocupada' : Math.random() > 0.9 ? 'manutencao' : 'disponivel',
-          equipamentosCount: Math.floor(Math.random() * 5) + 1
+        // Carregar clientes e estabelecimentos
+        const [clientesResponse, estabelecimentosResponse] = await Promise.all([
+          fetch('/data/clientes.json'),
+          fetch('/data/estabelecimentos.json')
+        ])
+
+        if (!clientesResponse.ok || !estabelecimentosResponse.ok) {
+          throw new Error('Erro ao carregar dados')
+        }
+
+        const clientesOriginais: ClienteOriginal[] = await clientesResponse.json()
+        const estabelecimentosOriginais: EstabelecimentoOriginal[] = await estabelecimentosResponse.json()
+
+        // Transformar dados para a estrutura esperada
+        const clientesTransformados = transformarDados(clientesOriginais, estabelecimentosOriginais)
+        
+        setClientes(clientesTransformados)
+      } catch (err) {
+        console.error('Erro ao carregar dados:', err)
+        setError('Erro ao carregar dados do sistema')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    carregarDados()
+  }, [])
+
+  // Função para transformar dados originais para estrutura do Matrix
+  const transformarDados = (clientesOriginais: ClienteOriginal[], estabelecimentosOriginais: EstabelecimentoOriginal[]): Cliente[] => {
+    const clientesMap = new Map<number, Cliente>()
+
+    // Primeiro, criar os clientes únicos
+    clientesOriginais.forEach(clienteOriginal => {
+      if (!clientesMap.has(clienteOriginal.id)) {
+        clientesMap.set(clienteOriginal.id, {
+          id: String(clienteOriginal.id),
+          nome: clienteOriginal.nome,
+          identificacao: clienteOriginal.identificacao,
+          telefone: clienteOriginal.telefone || '(00) 0000-0000',
+          email: gerarEmail(clienteOriginal.nome),
+          endereco: clienteOriginal.endereco || 'Endereço não informado',
+          unidades: []
         })
       }
-
-      unidades.push({
-        id: `unidade-${cliente.id}-${index}`,
-        nome: estab.nome,
-        endereco: {
-          rua: `Rua ${cliente.nome} ${index + 1}`,
-          numero: `${(index + 1) * 100}`,
-          bairro: index === 0 ? 'Centro' : index === 1 ? 'Norte' : 'Sul',
-          cidade: 'Goiânia',
-          estado: 'GO',
-          cep: `74000-00${index}`
-        },
-        telefone: estab.telefone,
-        suites
-      })
     })
 
-    return unidades
+    // Processar estabelecimentos (unidades)
+    estabelecimentosOriginais.forEach(estabelecimento => {
+      const cliente = clientesMap.get(estabelecimento.clienteId)
+      if (cliente && estabelecimento.ativo) {
+        // Gerar suítes fictícias para demonstração
+        const suites = gerarSuitesFicticias(estabelecimento.id)
+
+        const unidade: Unidade = {
+          id: String(estabelecimento.id),
+          nome: estabelecimento.nome,
+          endereco: estabelecimento.endereco || 'Endereço não informado',
+          telefone: estabelecimento.telefone || cliente.telefone,
+          suites,
+          serviceToken: estabelecimento.serviceToken,
+          ativo: estabelecimento.ativo,
+          monitoramento: estabelecimento.monitoramento
+        }
+
+        cliente.unidades.push(unidade)
+      }
+    })
+
+    return Array.from(clientesMap.values()).filter(cliente => cliente.unidades.length > 0)
   }
 
-  // Memoizar as unidades do cliente para evitar recriação constante
+  // Função para gerar email baseado no nome
+  const gerarEmail = (nome: string): string => {
+    const dominio = nome.toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+      .substring(0, 10)
+    return `contato@${dominio}.com.br`
+  }
+
+  // Função para gerar suítes fictícias
+  const gerarSuitesFicticias = (estabelecimentoId: number): Suite[] => {
+    const suites: Suite[] = []
+    const quantidadeSuites = Math.floor(Math.random() * 20) + 10 // Entre 10 e 30 suítes
+    
+    for (let i = 1; i <= quantidadeSuites; i++) {
+      suites.push({
+        id: `suite-${estabelecimentoId}-${i}`,
+        numero: i.toString().padStart(3, '0'),
+        tipo: i % 4 === 0 ? 'Presidencial' : i % 3 === 0 ? 'Luxo' : 'Standard',
+        status: Math.random() > 0.8 ? 'ocupada' : Math.random() > 0.9 ? 'manutencao' : 'disponivel',
+        equipamentosCount: Math.floor(Math.random() * 5) + 1
+      })
+    }
+    
+    return suites
+  }
+
+  // Obter unidades do cliente selecionado
   const unidadesDoCliente = useMemo(() => {
     const clienteComUnidades = clientes.find(c => c.id === clienteSelecionado)
-    return clienteComUnidades ? gerarUnidadesDoCliente(clienteComUnidades) : []
+    return clienteComUnidades ? clienteComUnidades.unidades : []
   }, [clientes, clienteSelecionado])
 
   useEffect(() => {
@@ -129,8 +211,7 @@ export default function GerenciarUnidadesPage() {
 
     const filtered = unidadesDoCliente.filter(unidade =>
       unidade.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      unidade.endereco.cidade.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      unidade.endereco.bairro.toLowerCase().includes(searchTerm.toLowerCase())
+      unidade.endereco.toLowerCase().includes(searchTerm.toLowerCase())
     )
     setFilteredUnidades(filtered)
   }, [searchTerm, clienteSelecionado, unidadesDoCliente])
@@ -270,7 +351,7 @@ export default function GerenciarUnidadesPage() {
             <CardHeader>
               <CardTitle className="text-lg">Filtrar Unidades</CardTitle>
               <CardDescription>
-                Busque por nome, cidade ou bairro
+              Busque por nome da unidade ou endereço
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -355,7 +436,7 @@ export default function GerenciarUnidadesPage() {
                     </CardTitle>
                     <CardDescription className="mt-1 flex items-center gap-2">
                       <MapPin className="h-4 w-4" />
-                      {unidade.endereco.rua}, {unidade.endereco.numero} - {unidade.endereco.bairro}, {unidade.endereco.cidade}/{unidade.endereco.estado}
+                      {unidade.endereco || 'Endereço não informado'}
                     </CardDescription>
                   </div>
                   <div className="flex gap-2">
@@ -373,15 +454,21 @@ export default function GerenciarUnidadesPage() {
               </CardHeader>
               
               <CardContent className="space-y-4">
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
                   <div className="flex items-center gap-1">
                     <Phone className="h-4 w-4" />
-                    <span>{unidade.telefone}</span>
+                    <span>{unidade.telefone || 'Não informado'}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Home className="h-4 w-4" />
                     <span>{unidade.suites.length} suítes</span>
                   </div>
+                  <Badge variant={unidade.ativo ? 'default' : 'secondary'}>
+                    {unidade.ativo ? 'Ativo' : 'Inativo'}
+                  </Badge>
+                  <Badge variant={unidade.monitoramento ? 'default' : 'outline'}>
+                    {unidade.monitoramento ? 'Monitorado' : 'Sem Monitoramento'}
+                  </Badge>
                 </div>
 
                 {/* Resumo das Suítes */}

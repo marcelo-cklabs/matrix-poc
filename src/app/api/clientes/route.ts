@@ -5,7 +5,7 @@ import { join } from 'path';
 export async function GET() {
   try {
     // Caminho para o arquivo de dados (relativo à raiz do projeto)
-    const dataPath = join(process.cwd(), 'data', 'clientes.json');
+    const dataPath = join(process.cwd(), 'public', 'data', 'clientes.json');
     
     // Debug: verificar se o arquivo existe
     console.log('Tentando ler arquivo:', dataPath);
