@@ -4,7 +4,7 @@ trigger:
     include:
       - "*"
 
-# Deploy só acontece via Pull Request para dev
+# Deploy só acontece via Pull Request para dev OU deploy manual
 pr:
   branches:
     include:
@@ -16,6 +16,8 @@ pool:
 variables:
   nodeVersion: "20.x"
   webAppName: "matrixweb"
+  # Variável para controle manual de deploy
+  deployToAzure: $[coalesce(variables['DEPLOY_TO_AZURE'], 'false')]
   # Variáveis de ambiente para o Next.js
   NEXT_PUBLIC_API_URL: "https://matrixapi-dev-g3cygyg6dkh2athg.brazilsouth-01.azurewebsites.net/api"
   NEXT_PUBLIC_APP_NAME: "Matrix"
@@ -49,6 +51,8 @@ jobs:
 
       - task: ArchiveFiles@2
         displayName: "Archive build files"
+        # Só cria artefatos se for deploy manual OU PR para dev
+        condition: or(eq(variables.deployToAzure, 'true'), eq(variables['Build.Reason'], 'PullRequest'))
         inputs:
           rootFolderOrFile: "$(System.DefaultWorkingDirectory)"
           includeRootFolder: false
@@ -59,6 +63,8 @@ jobs:
 
       - task: PublishBuildArtifacts@1
         displayName: "Publish Artifacts"
+        # Só publica artefatos se for deploy manual OU PR para dev
+        condition: or(eq(variables.deployToAzure, 'true'), eq(variables['Build.Reason'], 'PullRequest'))
         inputs:
           PathtoPublish: "$(Build.ArtifactStagingDirectory)"
           ArtifactName: "drop"
@@ -67,7 +73,18 @@ jobs:
   - job: Deploy
     displayName: "Deploy to Azure Web App"
     dependsOn: Build
-    condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'), eq(variables['System.PullRequest.TargetBranch'], 'refs/heads/dev'))
+    # Deploy acontece em 3 situações:
+    # 1. PR para dev
+    # 2. Deploy manual (variável DEPLOY_TO_AZURE = true)
+    # 3. Build manual com variável definida
+    condition: |
+      and(
+        succeeded(),
+        or(
+          and(eq(variables['Build.Reason'], 'PullRequest'), eq(variables['System.PullRequest.TargetBranch'], 'refs/heads/dev')),
+          eq(variables.deployToAzure, 'true')
+        )
+      )
     steps:
       - task: DownloadBuildArtifacts@0
         inputs:
