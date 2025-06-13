@@ -1,12 +1,21 @@
+# Build roda para qualquer branch
 trigger:
-  - main
+  branches:
+    include:
+      - "*"
+
+# Deploy só acontece via Pull Request para dev
+pr:
+  branches:
+    include:
+      - dev
 
 pool:
   name: "CK-DeathStar"
 
 variables:
   nodeVersion: "20.x"
-  webAppName: "matrixweb-dev"
+  webAppName: "matrixweb"
   # Variáveis de ambiente para o Next.js
   NEXT_PUBLIC_API_URL: "https://matrixapi-dev-g3cygyg6dkh2athg.brazilsouth-01.azurewebsites.net/api"
   NEXT_PUBLIC_APP_NAME: "Matrix"
@@ -58,7 +67,7 @@ jobs:
   - job: Deploy
     displayName: "Deploy to Azure Web App"
     dependsOn: Build
-    condition: succeeded()
+    condition: and(succeeded(), eq(variables['Build.Reason'], 'PullRequest'), eq(variables['System.PullRequest.TargetBranch'], 'refs/heads/dev'))
     steps:
       - task: DownloadBuildArtifacts@0
         inputs:
