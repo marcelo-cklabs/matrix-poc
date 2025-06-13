@@ -1,0 +1,110 @@
+{
+  "metricas": {
+    "chamadosAbertos": 15,
+    "painelNaoAssociados": 87,
+    "totalEquipamentos": 1245,
+    "taxaAssociacao": 93.2
+  },
+  "chamadosPorCliente": [
+    {
+      "cliente": "Getan",
+      "quantidade": 5
+    },
+    {
+      "cliente": "LHG", 
+      "quantidade": 3
+    },
+    {
+      "cliente": "Palacio",
+      "quantidade": 2
+    },
+    {
+      "cliente": "Studio A",
+      "quantidade": 2
+    },
+    {
+      "cliente": "Mirage",
+      "quantidade": 1
+    },
+    {
+      "cliente": "A Praia",
+      "quantidade": 1
+    },
+    {
+      "cliente": "Kiss Goiânia",
+      "quantidade": 1
+    }
+  ],
+  "painelPorCliente": [
+    {
+      "cliente": "Getan",
+      "quantidade": 25
+    },
+    {
+      "cliente": "LHG",
+      "quantidade": 18
+    },
+    {
+      "cliente": "Ecxus",
+      "quantidade": 15
+    },
+    {
+      "cliente": "Palacio",
+      "quantidade": 12
+    },
+    {
+      "cliente": "Outros",
+      "quantidade": 17
+    }
+  ],
+  "atividadesRecentes": [
+    {
+      "id": 1,
+      "tipo": "equipamento",
+      "titulo": "Equipamento Central associado à Suíte 101",
+      "cliente": "Getan GRID",
+      "timestamp": "2025-06-13T10:30:00Z",
+      "cor": "green"
+    },
+    {
+      "id": 2,
+      "tipo": "chamado",
+      "titulo": "Chamado #1234 aberto - Problema no ar-condicionado",
+      "cliente": "LHG Ipiranga",
+      "timestamp": "2025-06-13T09:15:00Z",
+      "cor": "red"
+    },
+    {
+      "id": 3,
+      "tipo": "equipamento",
+      "titulo": "Novo equipamento Mobee cadastrado",
+      "cliente": "Palacio",
+      "timestamp": "2025-06-13T08:45:00Z",
+      "cor": "blue"
+    },
+    {
+      "id": 4,
+      "tipo": "sistema",
+      "titulo": "Firmware atualizado para versão RIO2S_V9_241111",
+      "cliente": "Sistema",
+      "timestamp": "2025-06-13T07:20:00Z",
+      "cor": "purple"
+    },
+    {
+      "id": 5,
+      "tipo": "chamado",
+      "titulo": "Chamado #1230 resolvido",
+      "cliente": "Studio A",
+      "timestamp": "2025-06-12T16:30:00Z",
+      "cor": "green"
+    },
+    {
+      "id": 6,
+      "tipo": "equipamento",
+      "titulo": "Equipamento removido da Suíte 205",
+      "cliente": "Mirage",
+      "timestamp": "2025-06-12T14:15:00Z",
+      "cor": "orange"
+    }
+  ]
+}

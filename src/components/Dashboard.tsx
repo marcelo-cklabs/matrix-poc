@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { EmpresasChamadosChart } from './charts/EmpresasChamadosChart'
 import { EmpresasPaineisChart } from './charts/EmpresasPaineisChart'
@@ -8,6 +9,15 @@ import { AlertTriangle, Monitor, Ticket, TrendingUp } from 'lucide-react'
 
 export function Dashboard() {
   const { stats, loading } = useDashboardData()
+  const [dashboardData, setDashboardData] = useState<any>(null)
+
+  // Carregar dados adicionais do dashboard
+  useEffect(() => {
+    fetch('/data/mock-data-dashboard.json')
+      .then(res => res.json())
+      .then(data => setDashboardData(data))
+      .catch(console.error)
+  }, [])
 
   if (loading) {
     return (
@@ -82,7 +92,9 @@ export function Dashboard() {
             <Monitor className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">127</div>
+            <div className="text-2xl font-bold">
+              {dashboardData?.metricas?.totalEquipamentos || '...'}
+            </div>
             <p className="text-xs text-muted-foreground">
               <span className="text-accent">+5</span> este mês
             </p>
@@ -97,7 +109,9 @@ export function Dashboard() {
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">85%</div>
+            <div className="text-2xl font-bold">
+              {dashboardData?.metricas?.taxaAssociacao ? `${dashboardData.metricas.taxaAssociacao}%` : '...'}
+            </div>
             <p className="text-xs text-muted-foreground">
               <span className="text-accent">+12%</span> desde o último mês
             </p>
@@ -142,52 +156,41 @@ export function Dashboard() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {[
-              {
-                action: 'Novo chamado aberto',
-                description: 'Ar condicionado não funciona - Getan Centro, Suíte 205',
-                time: '2 horas atrás',
-                type: 'chamado'
-              },
-              {
-                action: 'Equipamento associado',
-                description: 'TV Smart LG associada à Suíte 301 - Passion Oeste',
-                time: '4 horas atrás',
-                type: 'associacao'
-              },
-              {
-                action: 'Novo equipamento cadastrado',
-                description: 'Ar condicionado Samsung AR12 - Código: AR-128',
-                time: '1 dia atrás',
-                type: 'equipamento'
-              },
-              {
-                action: 'Chamado resolvido',
-                description: 'Sistema de som reparado - Hotel Executive',
-                time: '2 dias atrás',
-                type: 'resolucao'
+            {(dashboardData?.atividadesRecentes || []).map((activity: any, index: number) => {
+              // Função para formatar timestamp
+              const formatTime = (timestamp: string) => {
+                const now = new Date()
+                const activityTime = new Date(timestamp)
+                const diffHours = Math.floor((now.getTime() - activityTime.getTime()) / (1000 * 60 * 60))
+                
+                if (diffHours < 1) return 'Agora'
+                if (diffHours < 24) return `${diffHours}h atrás`
+                const diffDays = Math.floor(diffHours / 24)
+                return `${diffDays}d atrás`
               }
-            ].map((activity, index) => (
-              <div key={index} className="flex items-center space-x-4 p-3 rounded-lg hover:bg-muted/50 transition-colors">
-                <div className={`w-2 h-2 rounded-full ${
-                  activity.type === 'chamado' ? 'bg-destructive' :
-                  activity.type === 'associacao' ? 'bg-accent' :
-                  activity.type === 'equipamento' ? 'bg-primary' :
-                  'bg-green-500'
-                }`} />
-                <div className="flex-1 space-y-1">
-                  <p className="text-sm font-medium leading-none">
-                    {activity.action}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {activity.description}
-                  </p>
+
+              return (
+                <div key={activity.id} className="flex items-center space-x-4 p-3 rounded-lg hover:bg-muted/50 transition-colors">
+                  <div className={`w-2 h-2 rounded-full ${
+                    activity.tipo === 'chamado' ? 'bg-destructive' :
+                    activity.tipo === 'equipamento' ? 'bg-primary' :
+                    activity.tipo === 'sistema' ? 'bg-purple-500' :
+                    'bg-green-500'
+                  }`} />
+                  <div className="flex-1 space-y-1">
+                    <p className="text-sm font-medium leading-none">
+                      {activity.titulo}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {activity.cliente}
+                    </p>
+                  </div>
+                  <div className="text-xs text-muted-foreground">
+                    {formatTime(activity.timestamp)}
+                  </div>
                 </div>
-                <div className="text-xs text-muted-foreground">
-                  {activity.time}
-                </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </CardContent>
       </Card>
