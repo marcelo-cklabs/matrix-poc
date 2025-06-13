@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Cliente, Unidade } from '@/types';
+import { Cliente, Unidade, Suite } from '@/types';
 
 // Interfaces dos dados originais (baseado na estrutura dos arquivos)
 interface ClienteOriginal {
@@ -20,6 +20,15 @@ interface EstabelecimentoOriginal {
   cliente: ClienteOriginal;
   fullName: string;
   ativo: boolean;
+}
+
+interface SuiteOriginal {
+  id: number;
+  estabelecimentoId: number;
+  numero: string;
+  ativo?: boolean;
+  dataCriacao?: string;
+  ultimaAlteracao?: string;
 }
 
 export function useRealData() {
@@ -43,14 +52,32 @@ export function useRealData() {
         ]);
 
         if (!clientesResponse.ok || !estabelecimentosResponse.ok) {
-          throw new Error('Erro ao carregar dados');
+          throw new Error('Erro ao carregar dados básicos');
         }
 
         const clientesOriginais: ClienteOriginal[] = await clientesResponse.json();
         const estabelecimentosOriginais: EstabelecimentoOriginal[] = await estabelecimentosResponse.json();
+        
+        // Tentar carregar suítes, mas não falhar se não conseguir
+        let suitesOriginais: SuiteOriginal[] = [];
+        try {
+          const suitesResponse = await fetch('/api/suites');
+          if (suitesResponse.ok) {
+            suitesOriginais = await suitesResponse.json();
+            console.log('Suítes carregadas com sucesso:', suitesOriginais.length);
+          } else {
+            console.warn('Falha ao carregar suítes, continuando sem elas');
+          }
+        } catch (suitesError) {
+          console.warn('Erro ao carregar suítes:', suitesError);
+        }
 
         // Transformar dados para a estrutura do Matrix
-        const clientesTransformados = transformarDados(clientesOriginais, estabelecimentosOriginais);
+        const clientesTransformados = transformarDados(
+          clientesOriginais, 
+          estabelecimentosOriginais,
+          suitesOriginais
+        );
         
         setClientes(clientesTransformados);
       } catch (err) {
@@ -72,7 +99,8 @@ export function useRealData() {
 
 function transformarDados(
   clientesOriginais: ClienteOriginal[], 
-  estabelecimentosOriginais: EstabelecimentoOriginal[]
+  estabelecimentosOriginais: EstabelecimentoOriginal[],
+  suitesOriginais: SuiteOriginal[]
 ): Cliente[] {
   const clientesMap = new Map<number, Cliente>();
 
@@ -91,6 +119,9 @@ function transformarDados(
       clientesMap.set(clienteOriginal.id, cliente);
     }
   });
+
+  // Mapa de unidades para adicionar suítes posteriormente
+  const unidadesMap = new Map<number, Unidade>();
 
   // Processar estabelecimentos como unidades
   estabelecimentosOriginais.forEach(estabelecimento => {
@@ -122,8 +153,42 @@ function transformarDados(
       };
 
       cliente.unidades.push(unidade);
+      unidadesMap.set(estabelecimento.id, unidade);
     }
   });
+
+  // Processar suítes e associar às unidades
+  console.log('Processando', suitesOriginais.length, 'suítes...');
+  let suitesAssociadas = 0;
+  
+  suitesOriginais.forEach(suiteOriginal => {
+    const unidade = unidadesMap.get(suiteOriginal.estabelecimentoId);
+    if (unidade && (suiteOriginal.ativo !== false)) { // Incluir se ativo for true ou undefined
+      const suite: Suite = {
+        id: suiteOriginal.id.toString(),
+        unidadeId: unidade.id,
+        numero: suiteOriginal.numero || 'S/N',
+        tipoSuite: {
+          id: '1',
+          nome: 'Standard',
+          descricao: 'Suíte padrão'
+        },
+        equipamentos: [] // Equipamentos serão preenchidos posteriormente se necessário
+      };
+
+      unidade.suites.push(suite);
+      suitesAssociadas++;
+    }
+  });
+  
+  console.log('Suítes associadas com sucesso:', suitesAssociadas);
+  
+  // Log de resumo
+  const clientesFinais = Array.from(clientesMap.values()).filter(cliente => cliente.unidades.length > 0);
+  const totalSuites = clientesFinais.reduce((total, cliente) => 
+    total + cliente.unidades.reduce((subTotal, unidade) => subTotal + unidade.suites.length, 0), 0
+  );
+  console.log('Resumo final - Clientes:', clientesFinais.length, 'Total de suítes:', totalSuites);
 
   return Array.from(clientesMap.values()).filter(cliente => cliente.unidades.length > 0);
 }
@@ -150,7 +215,30 @@ function getDadosMockados(): Cliente[] {
             estado: 'GO',
             cep: '74023-010'
           },
-          suites: []
+          suites: [
+            {
+              id: '1',
+              unidadeId: '1',
+              numero: '101',
+              tipoSuite: {
+                id: '1',
+                nome: 'Standard',
+                descricao: 'Suíte padrão'
+              },
+              equipamentos: []
+            },
+            {
+              id: '2',
+              unidadeId: '1',
+              numero: '102',
+              tipoSuite: {
+                id: '2',
+                nome: 'Luxo',
+                descricao: 'Suíte de luxo'
+              },
+              equipamentos: []
+            }
+          ]
         },
         {
           id: '2',
@@ -164,7 +252,19 @@ function getDadosMockados(): Cliente[] {
             estado: 'GO',
             cep: '74905-100'
           },
-          suites: []
+          suites: [
+            {
+              id: '3',
+              unidadeId: '2',
+              numero: '201',
+              tipoSuite: {
+                id: '1',
+                nome: 'Standard',
+                descricao: 'Suíte padrão'
+              },
+              equipamentos: []
+            }
+          ]
         }
       ]
     },
@@ -188,7 +288,19 @@ function getDadosMockados(): Cliente[] {
             estado: 'GO',
             cep: '74120-070'
           },
-          suites: []
+          suites: [
+            {
+              id: '4',
+              unidadeId: '3',
+              numero: '301',
+              tipoSuite: {
+                id: '3',
+                nome: 'Presidencial',
+                descricao: 'Suíte presidencial'
+              },
+              equipamentos: []
+            }
+          ]
         }
       ]
     },
@@ -212,7 +324,30 @@ function getDadosMockados(): Cliente[] {
             estado: 'GO',
             cep: '74023-030'
           },
-          suites: []
+          suites: [
+            {
+              id: '5',
+              unidadeId: '4',
+              numero: '401',
+              tipoSuite: {
+                id: '1',
+                nome: 'Standard',
+                descricao: 'Suíte padrão'
+              },
+              equipamentos: []
+            },
+            {
+              id: '6',
+              unidadeId: '4',
+              numero: '402',
+              tipoSuite: {
+                id: '2',
+                nome: 'Luxo',
+                descricao: 'Suíte de luxo'
+              },
+              equipamentos: []
+            }
+          ]
         }
       ]
     }

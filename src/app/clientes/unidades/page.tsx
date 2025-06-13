@@ -13,6 +13,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../../../components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '../../../components/ui/dialog'
 import { 
   Plus, 
   Search, 
@@ -28,7 +36,10 @@ import {
   Bed,
   Edit,
   Trash2,
-  Eye
+  Eye,
+  X,
+  Filter,
+  Grid3X3
 } from 'lucide-react'
 
 // Interfaces baseadas nos dados reais
@@ -61,6 +72,27 @@ interface Suite {
   tipo: string
   status: 'disponivel' | 'ocupada' | 'manutencao'
   equipamentosCount: number
+  ativo?: boolean
+  dataCriacao?: string
+  estabelecimentoId?: number
+}
+
+// Interface para as suítes reais do sistema
+interface SuiteReal {
+  id: number
+  estabelecimentoId: number
+  numero: string
+  tipoSuite?: {
+    id: number
+    nome: string
+    descricao: string
+  }
+  equipamentos: string[]
+  ativo: boolean
+  dataCriacao: string
+  ultimaAlteracao: string
+  criadoPor: string
+  alteradoPor: string
 }
 
 interface Unidade {
@@ -91,6 +123,11 @@ export default function GerenciarUnidadesPage() {
   const [clienteSelecionado, setClienteSelecionado] = useState<string>('')
   const [searchTerm, setSearchTerm] = useState('')
   const [filteredUnidades, setFilteredUnidades] = useState<Unidade[]>([])
+  const [suitesReais, setSuitesReais] = useState<SuiteReal[]>([])
+  const [suitesDialogOpen, setSuitesDialogOpen] = useState(false)
+  const [unidadeSelecionadaParaSuites, setUnidadeSelecionadaParaSuites] = useState<Unidade | null>(null)
+  const [filtroSuites, setFiltroSuites] = useState('')
+  const [filtroStatusSuites, setFiltroStatusSuites] = useState<string>('')
 
   // Carregar dados reais dos estabelecimentos
   useEffect(() => {
@@ -99,10 +136,11 @@ export default function GerenciarUnidadesPage() {
         setLoading(true)
         setError(null)
 
-        // Carregar clientes e estabelecimentos
-        const [clientesResponse, estabelecimentosResponse] = await Promise.all([
+        // Carregar clientes, estabelecimentos e suítes
+        const [clientesResponse, estabelecimentosResponse, suitesResponse] = await Promise.all([
           fetch('/data/clientes.json'),
-          fetch('/data/estabelecimentos.json')
+          fetch('/data/estabelecimentos.json'),
+          fetch('/data/suites.json').catch(() => null) // Suítes são opcionais
         ])
 
         if (!clientesResponse.ok || !estabelecimentosResponse.ok) {
@@ -111,9 +149,16 @@ export default function GerenciarUnidadesPage() {
 
         const clientesOriginais: ClienteOriginal[] = await clientesResponse.json()
         const estabelecimentosOriginais: EstabelecimentoOriginal[] = await estabelecimentosResponse.json()
+        
+        // Carregar suítes reais se disponível
+        let suitesReaisCarregadas: SuiteReal[] = []
+        if (suitesResponse && suitesResponse.ok) {
+          suitesReaisCarregadas = await suitesResponse.json()
+          setSuitesReais(suitesReaisCarregadas)
+        }
 
         // Transformar dados para a estrutura esperada
-        const clientesTransformados = transformarDados(clientesOriginais, estabelecimentosOriginais)
+        const clientesTransformados = transformarDados(clientesOriginais, estabelecimentosOriginais, suitesReaisCarregadas)
         
         setClientes(clientesTransformados)
       } catch (err) {
@@ -127,8 +172,14 @@ export default function GerenciarUnidadesPage() {
     carregarDados()
   }, [])
 
+  // Função para carregar suítes de uma unidade específica
+  const carregarSuitesUnidade = async (unidade: Unidade) => {
+    setUnidadeSelecionadaParaSuites(unidade)
+    setSuitesDialogOpen(true)
+  }
+
   // Função para transformar dados originais para estrutura do Matrix
-  const transformarDados = (clientesOriginais: ClienteOriginal[], estabelecimentosOriginais: EstabelecimentoOriginal[]): Cliente[] => {
+  const transformarDados = (clientesOriginais: ClienteOriginal[], estabelecimentosOriginais: EstabelecimentoOriginal[], suitesReais: SuiteReal[] = []): Cliente[] => {
     const clientesMap = new Map<number, Cliente>()
 
     // Primeiro, criar os clientes únicos
@@ -150,8 +201,46 @@ export default function GerenciarUnidadesPage() {
     estabelecimentosOriginais.forEach(estabelecimento => {
       const cliente = clientesMap.get(estabelecimento.clienteId)
       if (cliente && estabelecimento.ativo) {
-        // Gerar suítes fictícias para demonstração
-        const suites = gerarSuitesFicticias(estabelecimento.id)
+        // Carregar suítes reais do estabelecimento ou gerar fictícias
+        const suitesDoEstabelecimento = suitesReais.filter(s => s.estabelecimentoId === estabelecimento.id)
+        
+        let suites: Suite[]
+        if (suitesDoEstabelecimento.length > 0) {
+          // Usar suítes reais
+          suites = suitesDoEstabelecimento.map(suiteReal => {
+            // Verificações de segurança para dados reais
+            const id = suiteReal.id ? String(suiteReal.id) : `suite-real-${Math.random()}`
+            const numero = suiteReal.numero || 'S/N'
+            const tipo = suiteReal.tipoSuite?.nome || 'Standard'
+            const ativo = suiteReal.ativo !== undefined ? suiteReal.ativo : true
+            const equipamentos = Array.isArray(suiteReal.equipamentos) ? suiteReal.equipamentos : []
+            
+            // Definir status baseado na situação da suíte
+            let status: 'disponivel' | 'ocupada' | 'manutencao'
+            if (!ativo) {
+              status = 'manutencao'
+            } else {
+              // Simular status aleatório para suítes ativas
+              const random = Math.random()
+              status = random > 0.8 ? 'ocupada' : random > 0.9 ? 'manutencao' : 'disponivel'
+            }
+            
+            return {
+              id,
+              numero,
+              tipo,
+              status,
+              equipamentosCount: equipamentos.length,
+              ativo,
+              dataCriacao: suiteReal.dataCriacao || new Date().toISOString(),
+              estabelecimentoId: suiteReal.estabelecimentoId
+            }
+          })
+        
+        } else {
+          // Gerar suítes fictícias para demonstração
+          suites = gerarSuitesFicticias(estabelecimento.id)
+        }
 
         const unidade: Unidade = {
           id: String(estabelecimento.id),
@@ -185,12 +274,18 @@ export default function GerenciarUnidadesPage() {
     const quantidadeSuites = Math.floor(Math.random() * 20) + 10 // Entre 10 e 30 suítes
     
     for (let i = 1; i <= quantidadeSuites; i++) {
+      const statusOptions: Array<'disponivel' | 'ocupada' | 'manutencao'> = ['disponivel', 'ocupada', 'manutencao']
+      const tipoOptions = ['Standard', 'Luxo', 'Presidencial']
+      
       suites.push({
         id: `suite-${estabelecimentoId}-${i}`,
         numero: i.toString().padStart(3, '0'),
         tipo: i % 4 === 0 ? 'Presidencial' : i % 3 === 0 ? 'Luxo' : 'Standard',
         status: Math.random() > 0.8 ? 'ocupada' : Math.random() > 0.9 ? 'manutencao' : 'disponivel',
-        equipamentosCount: Math.floor(Math.random() * 5) + 1
+        equipamentosCount: Math.floor(Math.random() * 5) + 1,
+        ativo: true,
+        dataCriacao: new Date().toISOString(),
+        estabelecimentoId
       })
     }
     
@@ -227,6 +322,24 @@ export default function GerenciarUnidadesPage() {
     
     return { totalUnidades, totalSuites, suitesDisponiveis, suitesOcupadas }
   }, [unidadesDoCliente])
+
+  // Filtrar suítes da unidade selecionada
+  const suitesFiltradas = useMemo(() => {
+    if (!unidadeSelecionadaParaSuites) return []
+    
+    return unidadeSelecionadaParaSuites.suites.filter(suite => {
+      // Verificações de segurança para evitar erros com valores undefined/null
+      const numero = suite.numero || ''
+      const tipo = suite.tipo || ''
+      const status = suite.status || ''
+      
+      const matchesNumero = numero.toLowerCase().includes(filtroSuites.toLowerCase())
+      const matchesTipo = tipo.toLowerCase().includes(filtroSuites.toLowerCase())
+      const matchesStatus = !filtroStatusSuites || status === filtroStatusSuites
+      
+      return (matchesNumero || matchesTipo) && matchesStatus
+    })
+  }, [unidadeSelecionadaParaSuites, filtroSuites, filtroStatusSuites])
 
   if (error) {
     return (
@@ -531,7 +644,12 @@ export default function GerenciarUnidadesPage() {
                 </div>
 
                 <div className="flex gap-2 pt-2">
-                  <Button variant="outline" size="sm" className="flex-1">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="flex-1"
+                    onClick={() => carregarSuitesUnidade(unidade)}
+                  >
                     <Eye className="h-4 w-4 mr-2" />
                     Ver Todas as Suítes
                   </Button>
@@ -590,6 +708,156 @@ export default function GerenciarUnidadesPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Modal de Suítes */}
+      <Dialog open={suitesDialogOpen} onOpenChange={setSuitesDialogOpen}>
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Grid3X3 className="h-5 w-5" />
+              Suítes - {unidadeSelecionadaParaSuites?.nome}
+            </DialogTitle>
+            <DialogDescription>
+              Visualize e gerencie todas as suítes desta unidade
+            </DialogDescription>
+          </DialogHeader>
+          
+          {unidadeSelecionadaParaSuites && (
+            <div className="flex flex-col gap-4 flex-1 min-h-0">
+              {/* Filtros */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                  <Input
+                    placeholder="Buscar por número ou tipo..."
+                    value={filtroSuites}
+                    onChange={(e) => setFiltroSuites(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+                
+                <Select value={filtroStatusSuites} onValueChange={setFiltroStatusSuites}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Filtrar por status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Todos os status</SelectItem>
+                    <SelectItem value="disponivel">Disponível</SelectItem>
+                    <SelectItem value="ocupada">Ocupada</SelectItem>
+                    <SelectItem value="manutencao">Manutenção</SelectItem>
+                  </SelectContent>
+                </Select>
+                
+                <div className="flex items-center justify-between">
+                  <div className="text-sm text-muted-foreground">
+                    {suitesFiltradas.length} de {unidadeSelecionadaParaSuites.suites.length} suítes
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => {
+                      setFiltroSuites('')
+                      setFiltroStatusSuites('')
+                    }}
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Limpar
+                  </Button>
+                </div>
+              </div>
+              
+              {/* Grid de Suítes */}
+              <div className="flex-1 overflow-auto">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+                  {suitesFiltradas.map((suite) => {
+                    // Verificações de segurança
+                    const numero = suite.numero || 'S/N'
+                    const tipo = suite.tipo || 'N/A'
+                    const status = suite.status || 'disponivel'
+                    const equipamentosCount = suite.equipamentosCount || 0
+                    
+                    return (
+                      <Card 
+                        key={suite.id} 
+                        className={`cursor-pointer hover:shadow-md transition-all ${
+                          status === 'disponivel' ? 'border-green-200 bg-green-50 hover:bg-green-100' :
+                          status === 'ocupada' ? 'border-red-200 bg-red-50 hover:bg-red-100' :
+                          'border-orange-200 bg-orange-50 hover:bg-orange-100'
+                        }`}
+                        title={`Suíte ${numero} - ${tipo} - ${status}`}
+                      >
+                        <CardContent className="p-3 text-center">
+                          <div className="font-bold text-lg mb-1">{numero}</div>
+                          <div className="text-sm font-medium mb-1">{tipo}</div>
+                          <Badge 
+                            variant={status === 'disponivel' ? 'default' : 
+                                   status === 'ocupada' ? 'destructive' : 'secondary'}
+                            className="text-xs"
+                          >
+                            {status === 'disponivel' ? 'Livre' :
+                             status === 'ocupada' ? 'Ocupada' : 'Manutenção'}
+                          </Badge>
+                          <div className="text-xs text-muted-foreground mt-2">
+                            {equipamentosCount} equipamentos
+                          </div>
+                          {suite.ativo === false && (
+                            <div className="text-xs text-destructive mt-1">Inativa</div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )
+                  })}
+                </div>
+                
+                {suitesFiltradas.length === 0 && (
+                  <div className="text-center py-12">
+                    <Bed className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-foreground mb-2">
+                      Nenhuma suíte encontrada
+                    </h3>
+                    <p className="text-muted-foreground">
+                      {filtroSuites || filtroStatusSuites ? 
+                        'Tente ajustar os filtros para encontrar suítes.' :
+                        'Esta unidade não possui suítes cadastradas.'
+                      }
+                    </p>
+                  </div>
+                )}
+              </div>
+              
+              {/* Rodapé com Estatísticas */}
+              <div className="border-t pt-4">
+                <div className="grid grid-cols-4 gap-4 text-center">
+                  <div>
+                    <div className="text-2xl font-bold text-green-600">
+                      {unidadeSelecionadaParaSuites.suites.filter(s => (s.status || '') === 'disponivel').length}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Disponíveis</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-red-600">
+                      {unidadeSelecionadaParaSuites.suites.filter(s => (s.status || '') === 'ocupada').length}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Ocupadas</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-orange-600">
+                      {unidadeSelecionadaParaSuites.suites.filter(s => (s.status || '') === 'manutencao').length}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Manutenção</div>
+                  </div>
+                  <div>
+                    <div className="text-2xl font-bold text-blue-600">
+                      {unidadeSelecionadaParaSuites.suites.reduce((total, s) => total + (s.equipamentosCount || 0), 0)}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Equipamentos</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
