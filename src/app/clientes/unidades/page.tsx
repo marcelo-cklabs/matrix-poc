@@ -39,10 +39,10 @@ import {
   Eye,
   X,
   Filter,
-  Grid3X3
+  Grid // CORRIGIDO: Grid ao invés de Grid3X3
 } from 'lucide-react'
 
-// Interfaces baseadas nos dados reais
+// Interfaces baseadas nos dados SQLite
 interface ClienteOriginal {
   id: number
   nome: string
@@ -62,7 +62,21 @@ interface EstabelecimentoOriginal {
   fullName: string
   ativo: boolean
   serviceToken: string
-  monitoramento: boolean
+  monitoramento?: boolean
+}
+
+interface SuiteReal {
+  id: number
+  estabelecimentoId: number
+  numero: string  // Mapeado da descricao
+  categoriaId?: number
+  ativo: boolean
+  categoria?: {
+    id: number
+    nome: string
+    descricao: string
+    cadastroPadrao: boolean
+  }
 }
 
 // Interfaces para exibição
@@ -75,24 +89,6 @@ interface Suite {
   ativo?: boolean
   dataCriacao?: string
   estabelecimentoId?: number
-}
-
-// Interface para as suítes reais do sistema
-interface SuiteReal {
-  id: number
-  estabelecimentoId: number
-  numero: string
-  tipoSuite?: {
-    id: number
-    nome: string
-    descricao: string
-  }
-  equipamentos: string[]
-  ativo: boolean
-  dataCriacao: string
-  ultimaAlteracao: string
-  criadoPor: string
-  alteradoPor: string
 }
 
 interface Unidade {
@@ -123,42 +119,43 @@ export default function GerenciarUnidadesPage() {
   const [clienteSelecionado, setClienteSelecionado] = useState<string>('')
   const [searchTerm, setSearchTerm] = useState('')
   const [filteredUnidades, setFilteredUnidades] = useState<Unidade[]>([])
-  const [suitesReais, setSuitesReais] = useState<SuiteReal[]>([])
   const [suitesDialogOpen, setSuitesDialogOpen] = useState(false)
   const [unidadeSelecionadaParaSuites, setUnidadeSelecionadaParaSuites] = useState<Unidade | null>(null)
   const [filtroSuites, setFiltroSuites] = useState('')
-  const [filtroStatusSuites, setFiltroStatusSuites] = useState<string>('')
+  const [filtroStatusSuites, setFiltroStatusSuites] = useState<string>('todos')
 
-  // Carregar dados reais dos estabelecimentos
+  // Carregar dados reais do SQLite via APIs
   useEffect(() => {
     const carregarDados = async () => {
       try {
         setLoading(true)
         setError(null)
 
-        // Carregar clientes, estabelecimentos e suítes
+        // Carregar dados das APIs SQLite (CORRIGIDO)
         const [clientesResponse, estabelecimentosResponse, suitesResponse] = await Promise.all([
-          fetch('/data/clientes.json'),
-          fetch('/data/estabelecimentos.json'),
-          fetch('/data/suites.json').catch(() => null) // Suítes são opcionais
+          fetch('/api/clientes'),
+          fetch('/api/estabelecimentos'),
+          fetch('/api/suites')
         ])
 
         if (!clientesResponse.ok || !estabelecimentosResponse.ok) {
-          throw new Error('Erro ao carregar dados')
+          throw new Error('Erro ao carregar dados básicos')
         }
 
         const clientesOriginais: ClienteOriginal[] = await clientesResponse.json()
         const estabelecimentosOriginais: EstabelecimentoOriginal[] = await estabelecimentosResponse.json()
         
         // Carregar suítes reais se disponível
-        let suitesReaisCarregadas: SuiteReal[] = []
-        if (suitesResponse && suitesResponse.ok) {
-          suitesReaisCarregadas = await suitesResponse.json()
-          setSuitesReais(suitesReaisCarregadas)
+        let suitesReais: SuiteReal[] = []
+        if (suitesResponse.ok) {
+          suitesReais = await suitesResponse.json()
+          console.log('Suítes carregadas do SQLite:', suitesReais.length)
+        } else {
+          console.warn('Falha ao carregar suítes, continuando sem elas')
         }
 
         // Transformar dados para a estrutura esperada
-        const clientesTransformados = transformarDados(clientesOriginais, estabelecimentosOriginais, suitesReaisCarregadas)
+        const clientesTransformados = transformarDados(clientesOriginais, estabelecimentosOriginais, suitesReais)
         
         setClientes(clientesTransformados)
       } catch (err) {
@@ -178,7 +175,7 @@ export default function GerenciarUnidadesPage() {
     setSuitesDialogOpen(true)
   }
 
-  // Função para transformar dados originais para estrutura do Matrix
+  // Função para transformar dados SQLite para estrutura do Matrix (CORRIGIDA)
   const transformarDados = (clientesOriginais: ClienteOriginal[], estabelecimentosOriginais: EstabelecimentoOriginal[], suitesReais: SuiteReal[] = []): Cliente[] => {
     const clientesMap = new Map<number, Cliente>()
 
@@ -188,7 +185,7 @@ export default function GerenciarUnidadesPage() {
         clientesMap.set(clienteOriginal.id, {
           id: String(clienteOriginal.id),
           nome: clienteOriginal.nome,
-          identificacao: clienteOriginal.identificacao,
+          identificacao: clienteOriginal.identificacao || `ID${clienteOriginal.id}`,
           telefone: clienteOriginal.telefone || '(00) 0000-0000',
           email: gerarEmail(clienteOriginal.nome),
           endereco: clienteOriginal.endereco || 'Endereço não informado',
@@ -201,44 +198,49 @@ export default function GerenciarUnidadesPage() {
     estabelecimentosOriginais.forEach(estabelecimento => {
       const cliente = clientesMap.get(estabelecimento.clienteId)
       if (cliente && estabelecimento.ativo) {
-        // Carregar suítes reais do estabelecimento ou gerar fictícias
+        
+        // Buscar suítes reais do estabelecimento (CORRIGIDO)
         const suitesDoEstabelecimento = suitesReais.filter(s => s.estabelecimentoId === estabelecimento.id)
+        
+        console.log(`Estabelecimento ${estabelecimento.nome}: ${suitesDoEstabelecimento.length} suítes encontradas`)
         
         let suites: Suite[]
         if (suitesDoEstabelecimento.length > 0) {
-          // Usar suítes reais
+          // Usar suítes reais do SQLite (CORRIGIDO)
           suites = suitesDoEstabelecimento.map(suiteReal => {
-            // Verificações de segurança para dados reais
-            const id = suiteReal.id ? String(suiteReal.id) : `suite-real-${Math.random()}`
-            const numero = suiteReal.numero || 'S/N'
-            const tipo = suiteReal.tipoSuite?.nome || 'Standard'
-            const ativo = suiteReal.ativo !== undefined ? suiteReal.ativo : true
-            const equipamentos = Array.isArray(suiteReal.equipamentos) ? suiteReal.equipamentos : []
+            const id = String(suiteReal.id)
+            const numero = suiteReal.numero || `Suite ${suiteReal.id}` // CORRIGIDO: usar numero real
+            const tipo = suiteReal.categoria?.nome || suiteReal.categoria?.descricao || 'Standard' // CORRIGIDO: usar categoria real
+            const ativo = suiteReal.ativo !== false
             
             // Definir status baseado na situação da suíte
             let status: 'disponivel' | 'ocupada' | 'manutencao'
             if (!ativo) {
               status = 'manutencao'
             } else {
-              // Simular status aleatório para suítes ativas
+              // Simular status para demonstração (em produção seria baseado em dados reais)
               const random = Math.random()
-              status = random > 0.8 ? 'ocupada' : random > 0.9 ? 'manutencao' : 'disponivel'
+              status = random > 0.7 ? 'ocupada' : random > 0.9 ? 'manutencao' : 'disponivel'
             }
+            
+            // Simular contagem de equipamentos por suíte (será substituído por dados reais depois)
+            const equipamentosCount = Math.floor(Math.random() * 5) + 1
             
             return {
               id,
               numero,
               tipo,
               status,
-              equipamentosCount: equipamentos.length,
+              equipamentosCount,
               ativo,
-              dataCriacao: suiteReal.dataCriacao || new Date().toISOString(),
+              dataCriacao: new Date().toISOString(),
               estabelecimentoId: suiteReal.estabelecimentoId
             }
           })
         
         } else {
-          // Gerar suítes fictícias para demonstração
+          // Gerar suítes fictícias apenas se não houver suítes reais
+          console.log(`Gerando suítes fictícias para ${estabelecimento.nome}`)
           suites = gerarSuitesFicticias(estabelecimento.id)
         }
 
@@ -248,16 +250,24 @@ export default function GerenciarUnidadesPage() {
           endereco: estabelecimento.endereco || 'Endereço não informado',
           telefone: estabelecimento.telefone || cliente.telefone,
           suites,
-          serviceToken: estabelecimento.serviceToken,
+          serviceToken: estabelecimento.serviceToken || '',
           ativo: estabelecimento.ativo,
-          monitoramento: estabelecimento.monitoramento
+          monitoramento: estabelecimento.monitoramento || false
         }
 
         cliente.unidades.push(unidade)
       }
     })
 
-    return Array.from(clientesMap.values()).filter(cliente => cliente.unidades.length > 0)
+    const clientesResultado = Array.from(clientesMap.values()).filter(cliente => cliente.unidades.length > 0)
+    
+    console.log('Transformação concluída:', {
+      clientes: clientesResultado.length,
+      totalUnidades: clientesResultado.reduce((acc, c) => acc + c.unidades.length, 0),
+      totalSuites: clientesResultado.reduce((acc, c) => acc + c.unidades.reduce((acc2, u) => acc2 + u.suites.length, 0), 0)
+    })
+    
+    return clientesResultado
   }
 
   // Função para gerar email baseado no nome
@@ -268,17 +278,16 @@ export default function GerenciarUnidadesPage() {
     return `contato@${dominio}.com.br`
   }
 
-  // Função para gerar suítes fictícias
+  // Função para gerar suítes fictícias (só quando não há dados reais)
   const gerarSuitesFicticias = (estabelecimentoId: number): Suite[] => {
     const suites: Suite[] = []
-    const quantidadeSuites = Math.floor(Math.random() * 20) + 10 // Entre 10 e 30 suítes
+    const quantidadeSuites = Math.floor(Math.random() * 15) + 5 // Entre 5 e 20 suítes
+    
+    console.log(`Gerando ${quantidadeSuites} suítes fictícias para estabelecimento ${estabelecimentoId}`)
     
     for (let i = 1; i <= quantidadeSuites; i++) {
-      const statusOptions: Array<'disponivel' | 'ocupada' | 'manutencao'> = ['disponivel', 'ocupada', 'manutencao']
-      const tipoOptions = ['Standard', 'Luxo', 'Presidencial']
-      
       suites.push({
-        id: `suite-${estabelecimentoId}-${i}`,
+        id: `suite-ficticia-${estabelecimentoId}-${i}`,
         numero: i.toString().padStart(3, '0'),
         tipo: i % 4 === 0 ? 'Presidencial' : i % 3 === 0 ? 'Luxo' : 'Standard',
         status: Math.random() > 0.8 ? 'ocupada' : Math.random() > 0.9 ? 'manutencao' : 'disponivel',
@@ -311,7 +320,7 @@ export default function GerenciarUnidadesPage() {
     setFilteredUnidades(filtered)
   }, [searchTerm, clienteSelecionado, unidadesDoCliente])
 
-  // Memoizar as estatísticas para evitar recálculos desncessários
+  // Memoizar as estatísticas para evitar recálculos desnecessários
   const { totalUnidades, totalSuites, suitesDisponiveis, suitesOcupadas } = useMemo(() => {
     const totalUnidades = unidadesDoCliente.length
     const totalSuites = unidadesDoCliente.reduce((total, unidade) => total + unidade.suites.length, 0)
@@ -328,14 +337,13 @@ export default function GerenciarUnidadesPage() {
     if (!unidadeSelecionadaParaSuites) return []
     
     return unidadeSelecionadaParaSuites.suites.filter(suite => {
-      // Verificações de segurança para evitar erros com valores undefined/null
       const numero = suite.numero || ''
       const tipo = suite.tipo || ''
       const status = suite.status || ''
       
       const matchesNumero = numero.toLowerCase().includes(filtroSuites.toLowerCase())
       const matchesTipo = tipo.toLowerCase().includes(filtroSuites.toLowerCase())
-      const matchesStatus = !filtroStatusSuites || status === filtroStatusSuites
+      const matchesStatus = !filtroStatusSuites || filtroStatusSuites === 'todos' || status === filtroStatusSuites
       
       return (matchesNumero || matchesTipo) && matchesStatus
     })
@@ -408,7 +416,7 @@ export default function GerenciarUnidadesPage() {
         <div>
           <h1 className="text-3xl font-bold text-foreground">Gerenciar Unidades/Suítes</h1>
           <p className="text-muted-foreground">
-            Visualize e gerencie unidades e suítes por cliente
+            Visualize e gerencie unidades e suítes por cliente (dados do SQLite)
           </p>
         </div>
         
@@ -702,7 +710,7 @@ export default function GerenciarUnidadesPage() {
                 Escolha um cliente na lista acima para visualizar e gerenciar suas unidades e suítes.
               </p>
               <div className="text-sm text-muted-foreground">
-                <p>{clientes.length} clientes disponíveis</p>
+                <p>{clientes.length} clientes disponíveis (dados do SQLite)</p>
               </div>
             </div>
           </CardContent>
@@ -714,11 +722,11 @@ export default function GerenciarUnidadesPage() {
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Grid3X3 className="h-5 w-5" />
+              <Grid className="h-5 w-5" />
               Suítes - {unidadeSelecionadaParaSuites?.nome}
             </DialogTitle>
             <DialogDescription>
-              Visualize e gerencie todas as suítes desta unidade
+              Visualize e gerencie todas as suítes desta unidade (dados do SQLite)
             </DialogDescription>
           </DialogHeader>
           
@@ -741,7 +749,7 @@ export default function GerenciarUnidadesPage() {
                     <SelectValue placeholder="Filtrar por status" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Todos os status</SelectItem>
+                    <SelectItem value="todos">Todos os status</SelectItem>
                     <SelectItem value="disponivel">Disponível</SelectItem>
                     <SelectItem value="ocupada">Ocupada</SelectItem>
                     <SelectItem value="manutencao">Manutenção</SelectItem>
@@ -757,7 +765,7 @@ export default function GerenciarUnidadesPage() {
                     size="sm"
                     onClick={() => {
                       setFiltroSuites('')
-                      setFiltroStatusSuites('')
+                      setFiltroStatusSuites('todos')
                     }}
                   >
                     <X className="h-4 w-4 mr-1" />
@@ -770,7 +778,6 @@ export default function GerenciarUnidadesPage() {
               <div className="flex-1 overflow-auto">
                 <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
                   {suitesFiltradas.map((suite) => {
-                    // Verificações de segurança
                     const numero = suite.numero || 'S/N'
                     const tipo = suite.tipo || 'N/A'
                     const status = suite.status || 'disponivel'

@@ -11,11 +11,21 @@ export function Dashboard() {
   const { stats, loading } = useDashboardData()
   const [dashboardData, setDashboardData] = useState<any>(null)
 
-  // Carregar dados adicionais do dashboard
+  // Carregar dados adicionais do dashboard via API SQLite (CORRIGIDO)
   useEffect(() => {
-    fetch('/data/mock-data-dashboard.json')
+    fetch('/api/dashboard')
       .then(res => res.json())
-      .then(data => setDashboardData(data))
+      .then(data => {
+        // Adaptar estrutura para compatibilidade
+        const adaptedData = {
+          metricas: {
+            totalEquipamentos: data.totalEquipamentos || 0,
+            taxaAssociacao: data.taxaAssociacao || 0
+          },
+          atividadesRecentes: data.atividadesRecentes || []
+        }
+        setDashboardData(adaptedData)
+      })
       .catch(console.error)
   }, [])
 
@@ -48,7 +58,7 @@ export function Dashboard() {
       <div>
         <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
         <p className="text-muted-foreground">
-          Visão geral do sistema Matrix
+          Visão geral do sistema Matrix (dados do SQLite)
         </p>
       </div>
 
@@ -151,12 +161,12 @@ export function Dashboard() {
         <CardHeader>
           <CardTitle>Atividades Recentes</CardTitle>
           <CardDescription>
-            Últimas ações realizadas no sistema
+            Últimas ações realizadas no sistema (simulado)
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {(dashboardData?.atividadesRecentes || []).map((activity: any, index: number) => {
+            {(dashboardData?.atividadesRecentes || generateMockActivities()).map((activity: any, index: number) => {
               // Função para formatar timestamp
               const formatTime = (timestamp: string) => {
                 const now = new Date()
@@ -170,7 +180,7 @@ export function Dashboard() {
               }
 
               return (
-                <div key={activity.id} className="flex items-center space-x-4 p-3 rounded-lg hover:bg-muted/50 transition-colors">
+                <div key={activity.id || index} className="flex items-center space-x-4 p-3 rounded-lg hover:bg-muted/50 transition-colors">
                   <div className={`w-2 h-2 rounded-full ${
                     activity.tipo === 'chamado' ? 'bg-destructive' :
                     activity.tipo === 'equipamento' ? 'bg-primary' :
@@ -196,4 +206,38 @@ export function Dashboard() {
       </Card>
     </div>
   )
+}
+
+// Função para gerar atividades mock quando não há dados da API
+function generateMockActivities() {
+  return [
+    {
+      id: 1,
+      tipo: 'chamado',
+      titulo: 'Novo chamado aberto - TV sem sinal',
+      cliente: 'Grupo Getan',
+      timestamp: new Date(Date.now() - 1000 * 60 * 30).toISOString() // 30 min atrás
+    },
+    {
+      id: 2,
+      tipo: 'equipamento',
+      titulo: 'Equipamento associado à suíte 205',
+      cliente: 'Rede Passion',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString() // 2h atrás
+    },
+    {
+      id: 3,
+      tipo: 'sistema',
+      titulo: 'Backup do sistema realizado',
+      cliente: 'Sistema',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString() // 6h atrás
+    },
+    {
+      id: 4,
+      tipo: 'manutencao',
+      titulo: 'Manutenção preventiva concluída',
+      cliente: 'Hotel Executive',
+      timestamp: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString() // 1 dia atrás
+    }
+  ]
 }
