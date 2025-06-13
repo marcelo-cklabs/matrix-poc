@@ -1,9 +1,39 @@
 import Database from 'better-sqlite3';
 import { join } from 'path';
+import { existsSync } from 'fs';
 
 // Conexão simples e direta com SQLite
 export function getDatabase() {
-  const dbPath = join(process.cwd(), 'public', 'matrix.db');
+  // Em produção no Azure, os arquivos ficam em locais diferentes
+  const possiblePaths = [
+    join(process.cwd(), 'public', 'matrix.db'),           // Local development
+    join(process.cwd(), '.next', 'static', 'chunks', 'pages', 'public', 'matrix.db'), // Next.js build
+    join(process.cwd(), 'matrix.db'),                     // Root directory
+    join('/home/site/wwwroot', 'public', 'matrix.db'),    // Azure specific path
+    join('/home/site/wwwroot', 'matrix.db'),              // Azure root
+  ];
+
+  let dbPath = possiblePaths[0]; // Default
+  
+  // Encontrar o caminho que existe
+  for (const path of possiblePaths) {
+    if (existsSync(path)) {
+      dbPath = path;
+      console.log(`Database encontrado em: ${dbPath}`);
+      break;
+    }
+  }
+  
+  // Se não encontrou em nenhum lugar, mostrar erro detalhado
+  if (!existsSync(dbPath)) {
+    console.error('Database não encontrado em nenhum dos caminhos:');
+    possiblePaths.forEach(path => console.error(`  - ${path}`));
+    console.error(`Current working directory: ${process.cwd()}`);
+    console.error(`Environment: ${process.env.NODE_ENV}`);
+    
+    throw new Error(`Database file not found. Tried paths: ${possiblePaths.join(', ')}`);
+  }
+
   return new Database(dbPath);
 }
 
