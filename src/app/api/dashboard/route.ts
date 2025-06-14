@@ -3,26 +3,42 @@ import { query } from '@/lib/database';
 
 export async function GET() {
   try {
+    console.log('🔄 Iniciando carregamento do dashboard...');
+    
+    // Teste simples primeiro
+    console.log('📊 Testando query simples...');
+    const testQuery = await query('SELECT 1 as test');
+    console.log('✅ Query simples funcionou:', testQuery);
+    
     // Query para chamados abertos
+    console.log('📞 Buscando chamados abertos...');
     const chamadosAbertos = (await query(`
       SELECT COUNT(*) as total
       FROM chamados 
       WHERE status = 'aberto'
     `))[0]?.total || 0;
+    
+    console.log('✅ Chamados abertos:', chamadosAbertos);
 
     // Query para equipamentos não associados (órfãos)
+    console.log('🔧 Buscando equipamentos órfãos...');
     const equipamentosOrfaos = (await query(`
       SELECT COUNT(*) as total
       FROM equipamentos e
       LEFT JOIN equipamento_suite es ON e.id = es.equipamento_id
       WHERE es.equipamento_id IS NULL
     `))[0]?.total || 0;
+    
+    console.log('✅ Equipamentos órfãos:', equipamentosOrfaos);
 
     // Query para total de equipamentos
+    console.log('📊 Buscando total de equipamentos...');
     const totalEquipamentos = (await query(`
       SELECT COUNT(*) as total
       FROM equipamentos
     `))[0]?.total || 0;
+    
+    console.log('✅ Total equipamentos:', totalEquipamentos);
 
     // Calcular taxa de associação
     const taxaAssociacao = totalEquipamentos > 0 

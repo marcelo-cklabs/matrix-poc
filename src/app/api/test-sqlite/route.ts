@@ -1,16 +1,25 @@
 import { NextResponse } from 'next/server';
 import { join } from 'path';
 import { existsSync } from 'fs';
+import type { SqlJsStatic } from 'sql.js';
 
 export async function GET() {
   try {
     // Primeiro, verificar se conseguimos importar o sql.js
-    let sqliteImportError = null;
-    let SQL = null;
+    let sqliteImportError: string | null = null;
+    let SQL: SqlJsStatic | null = null;
     
     try {
-      const sqljs = await import('sql.js');
-      SQL = sqljs.default;
+      const initSqlJs = await import('sql.js');
+      // Inicializar o SQL.js
+      SQL = await initSqlJs.default({
+        locateFile: (file: string) => {
+          if (process.env.NODE_ENV === 'production') {
+            return `https://sql.js.org/dist/${file}`;
+          }
+          return `/sql-wasm.wasm`;
+        }
+      });
     } catch (error) {
       sqliteImportError = error instanceof Error ? error.message : 'Unknown import error';
     }
@@ -20,21 +29,26 @@ export async function GET() {
     const dbExists = existsSync(dbPath);
 
     // Tentar conectar no banco
-    let connectionError = null;
+    let connectionError: string | null = null;
     let connectionSuccess = false;
-    let queryResult = null;
+    let queryResult: any = null;
 
     if (SQL && dbExists) {
       try {
-        // Usar sql.js
-        const { getDatabase } = await import('@/lib/database');
-        const db = await getDatabase();
+        // Ler o arquivo do banco
+        const fs = await import('fs');
+        const filebuffer = fs.readFileSync(dbPath);
+        
+        // Criar a instância do banco
+        const database = new SQL.Database(filebuffer);
         connectionSuccess = true;
         
         // Tentar fazer uma query simples
         try {
-          const stmt = db.prepare('SELECT COUNT(*) as count FROM sqlite_master WHERE type="table"');
-          const result = stmt.get([]);
+          const stmt = database.prepare('SELECT COUNT(*) as count FROM sqlite_master WHERE type="table"');
+          stmt.step();
+          const result = stmt.getAsObject();
+          stmt.free();
           queryResult = result;
         } catch (queryError) {
           queryResult = { error: queryError instanceof Error ? queryError.message : 'Query error' };

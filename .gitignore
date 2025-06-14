@@ -80,6 +80,9 @@ web_modules/
 .next
 out
 
+# Matrix old folder (se existir)
+src/matrix/
+
 # Nuxt.js build / generate output
 .nuxt
 dist

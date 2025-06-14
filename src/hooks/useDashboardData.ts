@@ -17,9 +17,24 @@ export function useDashboardData() {
         await new Promise(resolve => setTimeout(resolve, 500))
         
         // Carregar dados do dashboard via SQLite
+        console.log('Fazendo request para /api/dashboard...');
         const response = await fetch('/api/dashboard')
+        
+        console.log('Response recebida:', {
+          status: response.status,
+          statusText: response.statusText,
+          ok: response.ok
+        });
+        
         if (!response.ok) {
-          throw new Error('Erro ao carregar dados do dashboard')
+          // Tentar ler o erro da resposta
+          const errorText = await response.text();
+          console.error('Erro da API dashboard:', {
+            status: response.status,
+            statusText: response.statusText,
+            error: errorText
+          });
+          throw new Error(`Erro ${response.status}: ${errorText}`);
         }
         
         const dashboardData = await response.json()
