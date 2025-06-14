@@ -34,7 +34,14 @@ export function getDatabase() {
     throw new Error(`Database file not found. Tried paths: ${possiblePaths.join(', ')}`);
   }
 
-  return new Database(dbPath);
+  try {
+    const db = new Database(dbPath);
+    console.log('✅ Database conectado com sucesso!');
+    return db;
+  } catch (error) {
+    console.error('❌ Erro ao conectar no database:', error);
+    throw new Error(`Failed to connect to database: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  }
 }
 
 // Query helper para facilitar o uso
