@@ -4,7 +4,7 @@ import { query } from '@/lib/database';
 export async function GET() {
   try {
     // Query para buscar equipamentos com informações de tipo
-    const equipamentos = query(`
+    const equipamentos = await query(`
       SELECT 
         e.id,
         e.nome as codigo,
@@ -29,7 +29,7 @@ export async function GET() {
     `);
 
     // Buscar associações com suítes
-    const associacoes = query(`
+    const associacoes = await query(`
       SELECT 
         es.equipamento_id,
         es.suite_id

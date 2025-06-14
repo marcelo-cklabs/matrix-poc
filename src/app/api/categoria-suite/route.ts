@@ -4,7 +4,7 @@ import { query } from '@/lib/database';
 export async function GET() {
   try {
     // Query para buscar categorias de suíte
-    const categorias = query(`
+    const categorias = await query(`
       SELECT 
         cs.id,
         cs.cadastro_padrao as cadastroPadrao,

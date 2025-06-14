@@ -4,7 +4,7 @@ import { query } from '@/lib/database';
 export async function GET() {
   try {
     // Query para buscar suítes com categorias (corrigido)
-    const suites = query(`
+    const suites = await query(`
       SELECT 
         s.id,
         s.estabelecimento_id as estabelecimentoId,

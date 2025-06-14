@@ -4,7 +4,7 @@ import { query } from '@/lib/database';
 export async function GET() {
   try {
     // Teste simples de conexão
-    const result = query('SELECT COUNT(*) as total FROM clientes');
+    const result = await query('SELECT COUNT(*) as total FROM clientes');
     
     return NextResponse.json({
       status: 'success',

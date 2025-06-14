@@ -4,7 +4,7 @@ import { query } from '@/lib/database';
 export async function GET() {
   try {
     // Query para buscar chamados
-    const chamados = query(`
+    const chamados = await query(`
       SELECT 
         ch.id,
         ch.cliente_id as clienteId,
