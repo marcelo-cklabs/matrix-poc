@@ -1,42 +1,55 @@
-import Database from 'better-sqlite3';
+import initSqlJs from 'sql.js';
 import { join } from 'path';
-import { existsSync } from 'fs';
+import { readFileSync, existsSync } from 'fs';
 
-// Conexão simples e direta com SQLite
-export function getDatabase() {
-  // Em produção no Azure, os arquivos ficam em locais diferentes
-  const possiblePaths = [
-    join(process.cwd(), 'public', 'matrix.db'),           // Local development
-    join(process.cwd(), '.next', 'static', 'chunks', 'pages', 'public', 'matrix.db'), // Next.js build
-    join(process.cwd(), 'matrix.db'),                     // Root directory
-    join('/home/site/wwwroot', 'public', 'matrix.db'),    // Azure specific path
-    join('/home/site/wwwroot', 'matrix.db'),              // Azure root
-  ];
+let SQL: any = null;
+let db: any = null;
 
-  let dbPath = possiblePaths[0]; // Default
-  
-  // Encontrar o caminho que existe
-  for (const path of possiblePaths) {
-    if (existsSync(path)) {
-      dbPath = path;
-      console.log(`Database encontrado em: ${dbPath}`);
-      break;
-    }
-  }
-  
-  // Se não encontrou em nenhum lugar, mostrar erro detalhado
-  if (!existsSync(dbPath)) {
-    console.error('Database não encontrado em nenhum dos caminhos:');
-    possiblePaths.forEach(path => console.error(`  - ${path}`));
-    console.error(`Current working directory: ${process.cwd()}`);
-    console.error(`Environment: ${process.env.NODE_ENV}`);
-    
-    throw new Error(`Database file not found. Tried paths: ${possiblePaths.join(', ')}`);
+// Inicializar SQL.js
+async function initializeDatabase() {
+  if (SQL && db) {
+    return db;
   }
 
   try {
-    const db = new Database(dbPath);
-    console.log('✅ Database conectado com sucesso!');
+    // Inicializar SQL.js
+    SQL = await initSqlJs({
+      // Para Next.js, o wasm precisa estar em public/
+      locateFile: (file: string) => {
+        if (process.env.NODE_ENV === 'production') {
+          return `https://sql.js.org/dist/${file}`;
+        }
+        return `/sql-wasm.wasm`; // Local development
+      }
+    });
+
+    // Encontrar o caminho do banco
+    const possiblePaths = [
+      join(process.cwd(), 'public', 'matrix.db'),
+      join('/home/site/wwwroot', 'public', 'matrix.db'),
+      join('/home/site/wwwroot', 'matrix.db'),
+    ];
+
+    let dbPath = possiblePaths[0];
+    for (const path of possiblePaths) {
+      if (existsSync(path)) {
+        dbPath = path;
+        console.log(`✅ Database encontrado em: ${dbPath}`);
+        break;
+      }
+    }
+
+    if (!existsSync(dbPath)) {
+      throw new Error(`Database file not found. Tried paths: ${possiblePaths.join(', ')}`);
+    }
+
+    // Ler o arquivo do banco
+    const filebuffer = readFileSync(dbPath);
+    
+    // Criar a instância do banco
+    db = new SQL.Database(filebuffer);
+    
+    console.log('✅ Database conectado com sucesso usando sql.js!');
     return db;
   } catch (error) {
     console.error('❌ Erro ao conectar no database:', error);
@@ -44,37 +57,49 @@ export function getDatabase() {
   }
 }
 
+// Conexão com SQLite usando sql.js
+export async function getDatabase() {
+  return await initializeDatabase();
+}
+
 // Query helper para facilitar o uso
-export function query<T = any>(sql: string, params: any[] = []): T[] {
-  const db = getDatabase();
+export async function query<T = any>(sql: string, params: any[] = []): Promise<T[]> {
+  const db = await getDatabase();
   try {
     const stmt = db.prepare(sql);
-    const result = stmt.all(params) as T[];
-    return result;
-  } finally {
-    db.close();
+    const result = stmt.all(params);
+    return result as T[];
+  } catch (error) {
+    console.error('Erro na query:', error);
+    throw error;
   }
 }
 
 // Query para um único resultado
-export function queryOne<T = any>(sql: string, params: any[] = []): T | null {
-  const db = getDatabase();
+export async function queryOne<T = any>(sql: string, params: any[] = []): Promise<T | null> {
+  const db = await getDatabase();
   try {
     const stmt = db.prepare(sql);
-    const result = stmt.get(params) as T | undefined;
-    return result || null;
-  } finally {
-    db.close();
+    const result = stmt.get(params);
+    return result as T || null;
+  } catch (error) {
+    console.error('Erro na query:', error);
+    throw error;
   }
 }
 
 // Execute para comandos que não retornam dados
-export function execute(sql: string, params: any[] = []): { changes: number; lastInsertRowid: number | bigint } {
-  const db = getDatabase();
+export async function execute(sql: string, params: any[] = []): Promise<{ changes: number; lastInsertRowid: number | bigint }> {
+  const db = await getDatabase();
   try {
     const stmt = db.prepare(sql);
-    return stmt.run(params);
-  } finally {
-    db.close();
+    const result = stmt.run(params);
+    return {
+      changes: result.changes || 0,
+      lastInsertRowid: result.lastInsertRowid || 0
+    };
+  } catch (error) {
+    console.error('Erro na execução:', error);
+    throw error;
   }
 }

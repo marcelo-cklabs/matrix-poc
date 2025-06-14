@@ -9,7 +9,8 @@
     "start": "next start",
     "start:network": "next start -H 0.0.0.0",
     "lint": "next lint",
-    "postinstall": "npm rebuild better-sqlite3"
+    "postinstall": "node download-wasm.js",
+    "setup-wasm": "node download-wasm.js"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -19,7 +20,6 @@
     "@radix-ui/react-label": "^2.0.2",
     "@radix-ui/react-select": "^2.0.0",
     "@radix-ui/react-slot": "^1.0.2",
-    "better-sqlite3": "^11.10.0",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.263.1",
@@ -27,12 +27,12 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "recharts": "^2.12.7",
+    "sql.js": "^1.13.0",
     "tailwind-merge": "^2.3.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4.0.0-beta.6",
-    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",

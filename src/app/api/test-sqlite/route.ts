@@ -4,13 +4,13 @@ import { existsSync } from 'fs';
 
 export async function GET() {
   try {
-    // Primeiro, verificar se conseguimos importar o better-sqlite3
+    // Primeiro, verificar se conseguimos importar o sql.js
     let sqliteImportError = null;
-    let Database = null;
+    let SQL = null;
     
     try {
-      const sqlite = await import('better-sqlite3');
-      Database = sqlite.default;
+      const sqljs = await import('sql.js');
+      SQL = sqljs.default;
     } catch (error) {
       sqliteImportError = error instanceof Error ? error.message : 'Unknown import error';
     }
@@ -24,19 +24,20 @@ export async function GET() {
     let connectionSuccess = false;
     let queryResult = null;
 
-    if (Database && dbExists) {
+    if (SQL && dbExists) {
       try {
-        const db = new Database(dbPath);
+        // Usar sql.js
+        const { getDatabase } = await import('@/lib/database');
+        const db = await getDatabase();
         connectionSuccess = true;
         
         // Tentar fazer uma query simples
         try {
-          const result = db.prepare('SELECT COUNT(*) as count FROM sqlite_master WHERE type="table"').get();
+          const stmt = db.prepare('SELECT COUNT(*) as count FROM sqlite_master WHERE type="table"');
+          const result = stmt.get([]);
           queryResult = result;
-          db.close();
         } catch (queryError) {
           queryResult = { error: queryError instanceof Error ? queryError.message : 'Query error' };
-          db.close();
         }
       } catch (error) {
         connectionError = error instanceof Error ? error.message : 'Connection error';
@@ -46,7 +47,7 @@ export async function GET() {
     return NextResponse.json({
       sqlite: {
         importError: sqliteImportError,
-        importSuccess: Database !== null
+        importSuccess: SQL !== null
       },
       database: {
         path: dbPath,
