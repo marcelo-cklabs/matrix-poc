@@ -8,7 +8,12 @@
     "build": "next build",
     "start": "next start",
     "start:network": "next start -H 0.0.0.0",
-    "lint": "next lint"
+    "lint": "next lint",
+    "postinstall": "node download-wasm.js",
+    "setup-wasm": "node download-wasm.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.0.5",
@@ -23,6 +28,7 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "recharts": "^2.12.7",
+    "sql.js": "^1.13.0",
     "tailwind-merge": "^2.3.0"
   },
   "devDependencies": {
@@ -32,6 +38,7 @@
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "@types/sql.js": "^1.4.9",
     "autoprefixer": "^10.4.19",
     "eslint": "^9",
     "eslint-config-next": "15.3.3",

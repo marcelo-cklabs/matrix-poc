@@ -4,7 +4,7 @@ import { query } from '@/lib/database';
 export async function GET() {
   try {
     // Query direta para buscar clientes com seus estabelecimentos
-    const clientes = query(`
+    const clientes = await query(`
       SELECT 
         c.id,
         c.nome,
