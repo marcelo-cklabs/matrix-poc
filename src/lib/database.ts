@@ -6,13 +6,9 @@ let dbType: 'better-sqlite3' | 'sql.js' | null = null;
 
 // Verificar qual tipo de banco usar
 function getDatabaseType(): 'better-sqlite3' | 'sql.js' {
-  // Em desenvolvimento no Windows, usar better-sqlite3
-  if (process.env.NODE_ENV === 'development' && process.platform === 'win32') {
-    return 'better-sqlite3';
-  }
-  
-  // Em produção ou Linux, usar sql.js
-  return 'sql.js';
+  // SEMPRE tentar better-sqlite3 primeiro, especialmente no Docker
+  // sql.js só como último recurso
+  return 'better-sqlite3';
 }
 
 // Função para carregar better-sqlite3
@@ -29,42 +25,22 @@ async function loadBetterSqlite3() {
   }
 }
 
-// Função para carregar sql.js (implementação original melhorada)
+// Função para carregar sql.js (apenas fallback)
 async function loadSqlJs() {
   try {
-    console.log('📚 Carregando sql.js...');
+    console.log('📚 Carregando sql.js como fallback...');
     
-    // Usar require em vez de import dinâmico
-    let initSqlJs;
+    // Tentar via CDN primeiro (mais confiável no Docker)
+    const initSqlJs = require('sql.js');
     
-    try {
-      initSqlJs = require('sql.js');
-      console.log('✅ sql.js carregado via require');
-    } catch (requireError) {
-      console.log('⚠️ Require falhou, tentando import dinâmico...');
-      const sqlModule = await import('sql.js');
-      initSqlJs = sqlModule.default || sqlModule;
-      console.log('✅ sql.js carregado via import dinâmico');
-    }
-
     if (typeof initSqlJs !== 'function') {
       throw new Error('sql.js module is not a function');
     }
 
-    // Configuração WASM
-    const wasmPath = join(process.cwd(), 'public', 'sql-wasm.wasm');
-    
-    let SQLModule;
-    if (existsSync(wasmPath)) {
-      console.log('📁 Usando WASM local');
-      const wasmBinary = readFileSync(wasmPath);
-      SQLModule = await initSqlJs({ wasmBinary });
-    } else {
-      console.log('🌐 Usando WASM do CDN');
-      SQLModule = await initSqlJs({
-        locateFile: (file: string) => `https://sql.js.org/dist/${file}`
-      });
-    }
+    console.log('🌐 Usando WASM do CDN (mais confiável)');
+    const SQLModule = await initSqlJs({
+      locateFile: (file: string) => `https://sql.js.org/dist/${file}`
+    });
 
     console.log('✅ sql.js inicializado com sucesso');
     return SQLModule;
@@ -85,13 +61,10 @@ async function initializeDatabase() {
   try {
     console.log('🔄 Iniciando inicialização do banco de dados...');
     
-    // Determinar tipo de banco
-    const preferredType = getDatabaseType();
-    console.log(`🎯 Tipo preferido: ${preferredType}`);
-    
     // Encontrar arquivo do banco
     const possiblePaths = [
       join(process.cwd(), 'public', 'matrix.db'),
+      join('/app/public', 'matrix.db'), // Docker path específico
       join('/home/site/wwwroot', 'public', 'matrix.db'),
       join('/home/site/wwwroot', 'matrix.db'),
       join(process.cwd(), 'matrix.db'),
@@ -110,28 +83,27 @@ async function initializeDatabase() {
       throw new Error(`Database não encontrado nos caminhos: ${possiblePaths.join(', ')}`);
     }
 
-    // Tentar better-sqlite3 primeiro em desenvolvimento
-    if (preferredType === 'better-sqlite3') {
-      try {
-        const Database = await loadBetterSqlite3();
-        if (Database) {
-          console.log('🗄️ Inicializando better-sqlite3...');
-          dbInstance = new Database(dbPath, { readonly: true });
-          dbType = 'better-sqlite3';
-          
-          // Teste de conectividade
-          const test = dbInstance.prepare('SELECT 1 as test').get();
-          console.log('✅ better-sqlite3 conectado:', test);
-          
-          return { db: dbInstance, type: dbType };
-        }
-      } catch (error) {
-        console.log('⚠️ better-sqlite3 falhou, usando sql.js...', error);
+    // SEMPRE tentar better-sqlite3 primeiro
+    console.log('🎯 Tentando better-sqlite3 (método preferido)...');
+    try {
+      const Database = await loadBetterSqlite3();
+      if (Database) {
+        console.log('🗄️ Inicializando better-sqlite3...');
+        dbInstance = new Database(dbPath, { readonly: true });
+        dbType = 'better-sqlite3';
+        
+        // Teste de conectividade
+        const test = dbInstance.prepare('SELECT 1 as test').get();
+        console.log('✅ better-sqlite3 conectado:', test);
+        
+        return { db: dbInstance, type: dbType };
       }
+    } catch (error) {
+      console.error('⚠️ better-sqlite3 falhou:', error);
     }
 
-    // Fallback para sql.js ou uso direto em produção
-    console.log('🗄️ Inicializando sql.js...');
+    // Fallback para sql.js apenas se better-sqlite3 falhar
+    console.log('🔄 Tentando sql.js como fallback...');
     const SQL = await loadSqlJs();
     const filebuffer = readFileSync(dbPath);
     
@@ -331,11 +303,21 @@ export async function diagnosticDatabase() {
 
 // Função para obter informações do sistema
 export async function getDatabaseInfo() {
-  const { type } = await initializeDatabase();
-  return {
-    type,
-    platform: process.platform,
-    nodeEnv: process.env.NODE_ENV,
-    nodeVersion: process.version
-  };
+  try {
+    const { type } = await initializeDatabase();
+    return {
+      type,
+      platform: process.platform,
+      nodeEnv: process.env.NODE_ENV,
+      nodeVersion: process.version
+    };
+  } catch (error) {
+    return {
+      type: 'error',
+      platform: process.platform,
+      nodeEnv: process.env.NODE_ENV,
+      nodeVersion: process.version,
+      error: error instanceof Error ? error.message : 'Unknown error'
+    };
+  }
 }

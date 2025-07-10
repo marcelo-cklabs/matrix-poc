@@ -1,0 +1,60 @@
+version: "3.8"
+
+services:
+  matrix-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: matrix-web
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - NEXT_PUBLIC_APP_NAME=Matrix
+      - NEXT_PUBLIC_APP_VERSION=1.0.0
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    volumes:
+      # Volume para persistir o banco SQLite
+      - matrix-sqlite-data:/app/public
+      # Volume para logs (opcional)
+      - matrix-logs:/app/logs
+    networks:
+      - matrix-network
+
+  # Nginx para proxy reverso (opcional para produção)
+  nginx:
+    image: nginx:alpine
+    container_name: matrix-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - matrix-web
+    restart: unless-stopped
+    networks:
+      - matrix-network
+    profiles:
+      - production
+
+volumes:
+  matrix-sqlite-data:
+    driver: local
+  matrix-logs:
+    driver: local
+
+networks:
+  matrix-network:
+    driver: bridge

@@ -1,0 +1,55 @@
+# Dependências
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build de desenvolvimento
+.next
+
+# Arquivos de ambiente local
+.env*.local
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# Arquivos do Git
+.git
+.gitignore
+
+# Arquivos de IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Arquivos de teste
+coverage
+.nyc_output
+test-db.js
+
+# Arquivos de log
+*.log
+
+# Arquivos temporários
+.tmp
+.temp
+
+# Dockerfile (para evitar loops)
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Documentação
+README.md
+docs/
+
+# Arquivos de desenvolvimento específicos
+test-*
+
+# Manter SQLite e scripts de migração
+# !public/matrix.db
+# !json_to_sqlite_migrator.js
+# !matrix_sqlite_schema.sql
+# !download-wasm.js

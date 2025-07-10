@@ -10,7 +10,13 @@
     "start:network": "next start -H 0.0.0.0",
     "lint": "next lint",
     "postinstall": "node download-wasm.js",
-    "setup-wasm": "node download-wasm.js"
+    "setup-wasm": "node download-wasm.js",
+    "migrate": "node json_to_sqlite_migrator.js",
+    "docker:build": "docker build -t matrix-poc .",
+    "docker:run": "docker run -p 3000:3000 matrix-poc",
+    "docker:compose": "docker-compose up -d",
+    "docker:compose:build": "docker-compose up --build -d",
+    "docker:stop": "docker-compose down"
   },
   "engines": {
     "node": ">=18.0.0"
