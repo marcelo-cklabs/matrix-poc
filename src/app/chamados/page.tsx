@@ -23,7 +23,12 @@ import {
   Edit2,
   MoreVertical,
   Calendar,
-  X
+  X,
+  List,
+  Columns,
+  Flag,
+  Phone,
+  Mail
 } from 'lucide-react'
 import { Chamado, UsuarioEcxus, Cliente } from '@/types'
 import { chamados, usuariosEcxus, clientes } from '@/data'
@@ -49,6 +54,94 @@ function ChamadosContent() {
   const [categoriaFiltro, setCategoriaFiltro] = useState<string>('__todos__')
   const [responsavelFiltro, setResponsavelFiltro] = useState<string>('__todos__')
   const [ordenacao, setOrdenacao] = useState<'recente' | 'antigo' | 'prioridade'>('recente')
+  const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list')
+
+  // Status disponíveis para o kanban
+  const statusKanban = [
+    { key: 'aberto', label: 'Aberto', color: 'border-red-300 bg-red-100 dark:border-red-700 dark:bg-red-950' },
+    { key: 'atribuido', label: 'Atribuído', color: 'border-blue-300 bg-blue-100 dark:border-blue-700 dark:bg-blue-950' },
+    { key: 'em_andamento', label: 'Em Andamento', color: 'border-yellow-300 bg-yellow-100 dark:border-yellow-700 dark:bg-yellow-950' },
+    { key: 'aguardando_cliente', label: 'Aguardando Cliente', color: 'border-orange-300 bg-orange-100 dark:border-orange-700 dark:bg-orange-950' },
+    { key: 'resolvido', label: 'Resolvido', color: 'border-green-300 bg-green-100 dark:border-green-700 dark:bg-green-950' },
+    { key: 'fechado', label: 'Fechado', color: 'border-slate-300 bg-slate-100 dark:border-slate-600 dark:bg-slate-800' }
+  ]
+
+  // Componente Card do Chamado para Kanban
+  const ChamadoKanbanCard = ({ chamado }: { chamado: Chamado }) => {
+    const prioridadeConfig = getPrioridadeConfig(chamado.prioridade)
+    
+    return (
+      <Card className="mb-3 cursor-pointer hover:shadow-md transition-shadow bg-card border-border">
+        <CardContent className="p-4">
+          <div className="space-y-3">
+            {/* Header com prioridade e categoria */}
+            <div className="flex items-start justify-between">
+              <div className="flex items-center gap-2">
+                <Badge variant="outline" className="text-xs">
+                  {chamado.categoria === 'hardware' ? 'HW' : 'SW'}
+                </Badge>
+                <span className={`text-xs font-medium ${prioridadeConfig.color}`}>
+                  {prioridadeConfig.label}
+                </span>
+              </div>
+              <div className="flex items-center gap-1">
+                <Link href={`/chamados/${chamado.id}`}>
+                  <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                    <Eye className="h-3 w-3" />
+                  </Button>
+                </Link>
+                {(isGerente || chamado.atribuidoPara === usuario?.id) && (
+                  <Link href={`/chamados/${chamado.id}/editar`}>
+                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+                      <Edit2 className="h-3 w-3" />
+                    </Button>
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            {/* Título */}
+            <h4 className="font-medium text-sm line-clamp-2 leading-tight text-foreground">
+              {chamado.titulo}
+            </h4>
+
+            {/* Cliente */}
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Building2 className="h-3 w-3" />
+              <span className="truncate">{getNomeCliente(chamado.clienteId)}</span>
+            </div>
+
+            {/* Contato */}
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <User className="h-3 w-3" />
+              <span className="truncate">{chamado.nomeContato}</span>
+            </div>
+
+            {/* Responsável */}
+            {chamado.atribuidoPara && (
+              <div className="flex items-center gap-1 text-xs">
+                <User className="h-3 w-3 text-blue-500" />
+                <span className="truncate text-blue-600 dark:text-blue-400 font-medium">
+                  {getNomeUsuario(chamado.atribuidoPara)}
+                </span>
+              </div>
+            )}
+
+            {/* Data */}
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Calendar className="h-3 w-3" />
+              <span>{new Date(chamado.dataAbertura).toLocaleDateString('pt-BR')}</span>
+            </div>
+
+            {/* ID do chamado */}
+            <div className="text-xs text-muted-foreground font-mono">
+              #{chamado.id.replace('chamado-', '')}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    )
+  }
 
   // Função para atualizar URL com filtros
   const updateUrlWithFilters = (filters: {
@@ -163,6 +256,17 @@ function ChamadosContent() {
       }
     })
   }, [chamadosData, searchTerm, statusFiltro, prioridadeFiltro, categoriaFiltro, responsavelFiltro, ordenacao, isTecnico, isGerente, usuario?.id])
+
+  // Agrupar chamados por status para o kanban
+  const chamadosKanban = useMemo(() => {
+    const grupos: Record<string, Chamado[]> = {}
+    
+    statusKanban.forEach(status => {
+      grupos[status.key] = chamadosFiltrados.filter(c => c.status === status.key)
+    })
+    
+    return grupos
+  }, [chamadosFiltrados])
 
   // Função para obter nome do cliente
   const getNomeCliente = (clienteId: string): string => {
@@ -322,6 +426,28 @@ function ChamadosContent() {
         </div>
         
         <div className="flex gap-2">
+          {/* Toggle View Mode */}
+          <div className="flex border rounded-lg p-1">
+            <Button
+              variant={viewMode === 'list' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('list')}
+              className="h-8"
+            >
+              <List className="h-4 w-4 mr-2" />
+              Lista
+            </Button>
+            <Button
+              variant={viewMode === 'kanban' ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => setViewMode('kanban')}
+              className="h-8"
+            >
+              <Columns className="h-4 w-4 mr-2" />
+              Kanban
+            </Button>
+          </div>
+          
           <Button variant="outline" onClick={() => window.location.reload()}>
             <ArrowUpDown className="h-4 w-4 mr-2" />
             Atualizar
@@ -414,16 +540,18 @@ function ChamadosContent() {
                 />
               </div>
               
-              <Select value={ordenacao} onValueChange={(value: any) => setOrdenacao(value)}>
-                <SelectTrigger className="w-48">
-                  <SelectValue placeholder="Ordenar por..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="recente">Mais Recentes</SelectItem>
-                  <SelectItem value="antigo">Mais Antigos</SelectItem>
-                  <SelectItem value="prioridade">Por Prioridade</SelectItem>
-                </SelectContent>
-              </Select>
+              {viewMode === 'list' && (
+                <Select value={ordenacao} onValueChange={(value: any) => setOrdenacao(value)}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue placeholder="Ordenar por..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="recente">Mais Recentes</SelectItem>
+                    <SelectItem value="antigo">Mais Antigos</SelectItem>
+                    <SelectItem value="prioridade">Por Prioridade</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
             </div>
 
             {/* Linha 2: Filtros específicos */}
@@ -506,112 +634,148 @@ function ChamadosContent() {
         </CardContent>
       </Card>
 
-      {/* Lista de Chamados */}
-      <div className="space-y-4">
-        {chamadosFiltrados.map((chamado) => {
-          const statusConfig = getStatusConfig(chamado.status)
-          const prioridadeConfig = getPrioridadeConfig(chamado.prioridade)
-          const StatusIcon = statusConfig.icon
-          
-          return (
-            <Card key={chamado.id} className="hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1 space-y-3">
-                    {/* Header do chamado */}
-                    <div className="flex items-start gap-3">
-                      <StatusIcon className="h-5 w-5 mt-1 text-muted-foreground" />
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <h3 className="font-semibold text-lg">{chamado.titulo}</h3>
-                            <p className="text-sm text-muted-foreground">ID: {chamado.id}</p>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Badge variant={statusConfig.color as any}>
-                              {statusConfig.label}
-                            </Badge>
-                            <span className={`text-sm font-medium ${prioridadeConfig.color}`}>
-                              {prioridadeConfig.label}
-                            </span>
+      {/* Conteúdo Principal - Lista ou Kanban */}
+      {viewMode === 'list' ? (
+        /* VIEW LISTA */
+        <div className="space-y-4">
+          {chamadosFiltrados.map((chamado) => {
+            const statusConfig = getStatusConfig(chamado.status)
+            const prioridadeConfig = getPrioridadeConfig(chamado.prioridade)
+            const StatusIcon = statusConfig.icon
+            
+            return (
+              <Card key={chamado.id} className="hover:shadow-md transition-shadow">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1 space-y-3">
+                      {/* Header do chamado */}
+                      <div className="flex items-start gap-3">
+                        <StatusIcon className="h-5 w-5 mt-1 text-muted-foreground" />
+                        <div className="flex-1">
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <h3 className="font-semibold text-lg">{chamado.titulo}</h3>
+                              <p className="text-sm text-muted-foreground">ID: {chamado.id}</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Badge variant={statusConfig.color as any}>
+                                {statusConfig.label}
+                              </Badge>
+                              <span className={`text-sm font-medium ${prioridadeConfig.color}`}>
+                                {prioridadeConfig.label}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </div>
+
+                      {/* Descrição */}
+                      <p className="text-sm text-muted-foreground line-clamp-2">
+                        {chamado.descricao}
+                      </p>
+
+                      {/* Informações do chamado */}
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                        <div className="flex items-center gap-2">
+                          <Building2 className="h-4 w-4 text-muted-foreground" />
+                          <span>{getNomeCliente(chamado.clienteId)}</span>
+                        </div>
+                        
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4 text-muted-foreground" />
+                          <span>{chamado.nomeContato}</span>
+                        </div>
+                        
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4 text-muted-foreground" />
+                          <span>Responsável: {getNomeUsuario(chamado.atribuidoPara)}</span>
+                        </div>
+                        
+                        <div className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4 text-muted-foreground" />
+                          <span>{formatarData(chamado.dataAbertura)}</span>
+                        </div>
+                      </div>
+
+                      {/* Categoria e contato adicional */}
+                      <div className="flex items-center gap-4 text-sm">
+                        <Badge variant="outline">
+                          {chamado.categoria === 'hardware' ? 'Hardware' : 'Software'}
+                        </Badge>
+                        {chamado.telefoneContato && (
+                          <span className="text-muted-foreground">
+                            Tel: {chamado.telefoneContato}
+                          </span>
+                        )}
+                        {chamado.emailContato && (
+                          <span className="text-muted-foreground">
+                            Email: {chamado.emailContato}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    {/* Descrição */}
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {chamado.descricao}
-                    </p>
-
-                    {/* Informações do chamado */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
-                      <div className="flex items-center gap-2">
-                        <Building2 className="h-4 w-4 text-muted-foreground" />
-                        <span>{getNomeCliente(chamado.clienteId)}</span>
-                      </div>
-                      
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-muted-foreground" />
-                        <span>{chamado.nomeContato}</span>
-                      </div>
-                      
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-muted-foreground" />
-                        <span>Responsável: {getNomeUsuario(chamado.atribuidoPara)}</span>
-                      </div>
-                      
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span>{formatarData(chamado.dataAbertura)}</span>
-                      </div>
-                    </div>
-
-                    {/* Categoria e contato adicional */}
-                    <div className="flex items-center gap-4 text-sm">
-                      <Badge variant="outline">
-                        {chamado.categoria === 'hardware' ? 'Hardware' : 'Software'}
-                      </Badge>
-                      {chamado.telefoneContato && (
-                        <span className="text-muted-foreground">
-                          Tel: {chamado.telefoneContato}
-                        </span>
-                      )}
-                      {chamado.emailContato && (
-                        <span className="text-muted-foreground">
-                          Email: {chamado.emailContato}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Ações */}
-                  <div className="flex items-center gap-2 ml-4">
-                    <Link href={`/chamados/${chamado.id}`}>
-                      <Button variant="outline" size="sm">
-                        <Eye className="h-4 w-4 mr-2" />
-                        Ver Detalhes
-                      </Button>
-                    </Link>
-                    
-                    {(isGerente || chamado.atribuidoPara === usuario?.id) && (
-                      <Link href={`/chamados/${chamado.id}/editar`}>
-                        <Button variant="ghost" size="sm">
-                          <Edit2 className="h-4 w-4" />
+                    {/* Ações */}
+                    <div className="flex items-center gap-2 ml-4">
+                      <Link href={`/chamados/${chamado.id}`}>
+                        <Button variant="outline" size="sm">
+                          <Eye className="h-4 w-4 mr-2" />
+                          Ver Detalhes
                         </Button>
                       </Link>
-                    )}
-                    
-                    <Button variant="ghost" size="sm">
-                      <MoreVertical className="h-4 w-4" />
-                    </Button>
+                      
+                      {(isGerente || chamado.atribuidoPara === usuario?.id) && (
+                        <Link href={`/chamados/${chamado.id}/editar`}>
+                          <Button variant="ghost" size="sm">
+                            <Edit2 className="h-4 w-4" />
+                          </Button>
+                        </Link>
+                      )}
+                      
+                      <Button variant="ghost" size="sm">
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          )
-        })}
-      </div>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
+      ) : (
+        /* VIEW KANBAN */
+        <div className="flex gap-6 overflow-x-auto pb-4 min-h-[calc(100vh-24rem)]">
+          {statusKanban.map((status) => {
+            const chamadosColuna = chamadosKanban[status.key] || []
+            
+            return (
+              <div key={status.key} className="flex-shrink-0 w-80">
+                <Card className={`${status.color} border-2 h-full`}>
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-base font-semibold flex items-center justify-between text-foreground">
+                      <span>{status.label}</span>
+                      <Badge variant="outline" className="ml-2 bg-background/80">
+                        {chamadosColuna.length}
+                      </Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-0 h-[calc(100vh-28rem)] overflow-y-auto">
+                    {chamadosColuna.map((chamado) => (
+                      <ChamadoKanbanCard key={chamado.id} chamado={chamado} />
+                    ))}
+                    
+                    {chamadosColuna.length === 0 && (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <p className="text-sm">Nenhum chamado</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            )
+          })}
+        </div>
+      )}
 
       {/* Estado vazio */}
       {chamadosFiltrados.length === 0 && (

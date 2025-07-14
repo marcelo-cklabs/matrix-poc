@@ -188,27 +188,34 @@ export const categoriasSuite: CategoriaSuite[] = [
 
 // ===== TIPOS DE EQUIPAMENTO =====
 export const tiposEquipamento: TipoEquipamento[] = [
-  { id: 'tipo-001', nome: 'Central de Automação', descricao: 'Central principal de controle', ativo: true },
-  { id: 'tipo-002', nome: 'Painel de TV', descricao: 'Controle de televisão', ativo: true },
-  { id: 'tipo-003', nome: 'Painel de AR', descricao: 'Controle de ar-condicionado', ativo: true },
-  { id: 'tipo-004', nome: 'Painel de Iluminação', descricao: 'Controle de luzes', ativo: true },
-  { id: 'tipo-005', nome: 'Painel Multiuso', descricao: 'Controle múltiplas funções', ativo: true }
+  { id: 'tipo-001', nome: 'Central', descricao: 'Central de Automação Principal', ativo: true },
+  { id: 'tipo-002', nome: 'Mobee', descricao: 'Painel Mobee Touch', ativo: true },
+  { id: 'tipo-003', nome: 'Mobee Android', descricao: 'Painel Mobee com Android', ativo: true },
+  { id: 'tipo-004', nome: 'Mobee 485', descricao: 'Painel Mobee com comunicação RS485', ativo: true },
+  { id: 'tipo-005', nome: 'Periféricos', descricao: 'Equipamentos periféricos', ativo: true },
+  { id: 'tipo-006', nome: 'Teclado', descricao: 'Teclado de controle', ativo: true },
+  { id: 'tipo-007', nome: 'Isound', descricao: 'Sistema de áudio', ativo: true }
 ]
 
 export const modelosEquipamento: ModeloEquipamento[] = [
-  { id: 'modelo-001', tipoEquipamentoId: 'tipo-001', nome: 'Central Master V3', fabricante: 'Ecxus', ativo: true },
-  { id: 'modelo-002', tipoEquipamentoId: 'tipo-002', nome: 'TV Panel Pro', fabricante: 'Ecxus', ativo: true },
-  { id: 'modelo-003', tipoEquipamentoId: 'tipo-003', nome: 'AC Controller Plus', fabricante: 'Ecxus', ativo: true },
-  { id: 'modelo-004', tipoEquipamentoId: 'tipo-004', nome: 'Light Manager', fabricante: 'Ecxus', ativo: true },
-  { id: 'modelo-005', tipoEquipamentoId: 'tipo-005', nome: 'Multi Panel X1', fabricante: 'Ecxus', ativo: true }
+  { id: 'modelo-001', tipoEquipamentoId: 'tipo-001', nome: 'Rio 2 Slim (RIO2S)', fabricante: 'Ecxus', ativo: true },
+  { id: 'modelo-002', tipoEquipamentoId: 'tipo-002', nome: 'Mobee Touch V2', fabricante: 'Ecxus', ativo: true },
+  { id: 'modelo-003', tipoEquipamentoId: 'tipo-003', nome: 'Mobee Android V1', fabricante: 'Ecxus', ativo: true },
+  { id: 'modelo-004', tipoEquipamentoId: 'tipo-004', nome: 'Mobee 485 V1', fabricante: 'Ecxus', ativo: true },
+  { id: 'modelo-005', tipoEquipamentoId: 'tipo-005', nome: 'Periférico Universal', fabricante: 'Ecxus', ativo: true },
+  { id: 'modelo-006', tipoEquipamentoId: 'tipo-006', nome: 'Teclado Standard', fabricante: 'Ecxus', ativo: true },
+  { id: 'modelo-007', tipoEquipamentoId: 'tipo-007', nome: 'Isound Audio V1', fabricante: 'Ecxus', ativo: true }
 ]
 
 export const firmwaresEquipamento: FirmwareEquipamento[] = [
-  { id: 'fw-001', modeloId: 'modelo-001', versao: '3.2.1', dataLancamento: '2024-01-15', ativo: true },
-  { id: 'fw-002', modeloId: 'modelo-002', versao: '2.1.5', dataLancamento: '2024-01-10', ativo: true },
-  { id: 'fw-003', modeloId: 'modelo-003', versao: '1.8.3', dataLancamento: '2024-01-20', ativo: true },
-  { id: 'fw-004', modeloId: 'modelo-004', versao: '2.5.2', dataLancamento: '2024-01-25', ativo: true },
-  { id: 'fw-005', modeloId: 'modelo-005', versao: '1.4.7', dataLancamento: '2024-01-30', ativo: true }
+  { id: 'fw-001', modeloId: 'modelo-001', versao: 'RIO2S_V9_241111', dataLancamento: '2024-11-11', ativo: true },
+  { id: 'fw-002', modeloId: 'modelo-001', versao: 'RIO2S_V8_231205', dataLancamento: '2023-12-05', ativo: false },
+  { id: 'fw-003', modeloId: 'modelo-002', versao: 'MOBEE_V2_240315', dataLancamento: '2024-03-15', ativo: true },
+  { id: 'fw-004', modeloId: 'modelo-003', versao: 'MOBEE_AND_V1_240201', dataLancamento: '2024-02-01', ativo: true },
+  { id: 'fw-005', modeloId: 'modelo-004', versao: 'MOBEE485_V1_240120', dataLancamento: '2024-01-20', ativo: true },
+  { id: 'fw-006', modeloId: 'modelo-005', versao: 'PERIPH_V1_240101', dataLancamento: '2024-01-01', ativo: true },
+  { id: 'fw-007', modeloId: 'modelo-006', versao: 'TECLADO_V1_231215', dataLancamento: '2023-12-15', ativo: true },
+  { id: 'fw-008', modeloId: 'modelo-007', versao: 'ISOUND_V1_240210', dataLancamento: '2024-02-10', ativo: true }
 ]
 
 // ===== SUÍTES (120 suítes distribuídas entre os clientes) =====
@@ -454,45 +461,121 @@ export const suites: Suite[] = [
   }))
 ]
 
-// Função para gerar MAC address fictício
+// Função para gerar MAC address no padrão Ecxus
 const gerarMacAddress = (index: number): string => {
-  const mac = `00:1A:2B:${String(Math.floor(index / 256)).padStart(2, '0')}:${String(index % 256).padStart(2, '0')}:${String((index * 7) % 256).padStart(2, '0')}`
-  return mac
+  const prefixos = ['00-04-A3', '00-1A-2B', '00-0C-29'] // Prefixos típicos
+  const prefixo = prefixos[index % prefixos.length]
+  const parte1 = String(Math.floor((index + 100) / 256)).padStart(2, '0').toUpperCase()
+  const parte2 = String((index + 100) % 256).padStart(2, '0').toUpperCase() 
+  const parte3 = String((index * 7 + 50) % 256).padStart(2, '0').toUpperCase()
+  return `${prefixo}-${parte1}-${parte2}-${parte3}`
 }
 
-// ===== EQUIPAMENTOS (200 equipamentos distribuídos entre os clientes) =====
-export const equipamentos: Equipamento[] = Array.from({ length: 200 }, (_, i) => {
-  const clienteIndex = i % 10
-  const clienteId = `cliente-${String(clienteIndex + 1).padStart(3, '0')}`
-  const tipoIndex = i % tiposEquipamento.length
-  const modeloIndex = i % modelosEquipamento.length
+// Função para gerar IP na rede interna
+const gerarIP = (clienteIndex: number, suiteNumber: number): string => {
+  const subnet = `192.168.${clienteIndex + 1}`
+  const host = suiteNumber || (100 + (clienteIndex * 10))
+  return `${subnet}.${host}`
+}
+
+// ===== EQUIPAMENTOS (1 por suíte + algumas centrais) =====
+export const equipamentos: Equipamento[] = [
+  // Primeiro, criar centrais para cada cliente (1 central por cliente)
+  ...Array.from({ length: 10 }, (_, i) => {
+    const clienteId = `cliente-${String(i + 1).padStart(3, '0')}`
+    return {
+      id: `equip-central-${String(i + 1).padStart(3, '0')}`,
+      codigo: `CENTRAL-${String(i + 1).padStart(2, '0')}`,
+      macAddress: gerarMacAddress(i),
+      tcpIp: gerarIP(i, 100), // Central sempre termina em .100
+      clienteId,
+      suiteId: undefined, // Central não fica em suíte específica
+      tipoEquipamentoId: 'tipo-001', // Central
+      modeloId: 'modelo-001', // Rio 2 Slim
+      firmwareId: Math.random() > 0.3 ? 'fw-001' : 'fw-002', // 70% firmware novo, 30% antigo
+      funcoes: 'Central de Automação',
+      tvTe: '',
+      canaisTv: '',
+      nomes: `Central ${i + 1}`,
+      cenario: 'Sistema Principal',
+      defeito: Math.random() > 0.95, // 5% com defeito
+      livre: false, // Central sempre associada
+      createdAt: '2024-01-01T00:00:00Z',
+      updatedAt: '2024-01-01T00:00:00Z'
+    }
+  }),
   
-  // Buscar suítes do cliente para associação
-  const suitesDoCliente = suites.filter(s => s.clienteId === clienteId)
+  // Depois, criar equipamentos para cada suíte (1 painel por suíte)
+  ...suites.map((suite, index) => {
+    const clienteIndex = parseInt(suite.clienteId.split('-')[1]) - 1
+    const suiteNumber = parseInt(suite.numero)
+    
+    // Definir tipo de painel baseado no cliente e categoria da suíte
+    let tipoEquipamentoId = 'tipo-002' // Mobee padrão
+    let modeloId = 'modelo-002'
+    let firmwareId = 'fw-003'
+    
+    // Alguns clientes usam Mobee Android nas suítes premium
+    if (suite.categoriaSuiteId === 'cat-003') { // Presidencial
+      tipoEquipamentoId = 'tipo-003' // Mobee Android
+      modeloId = 'modelo-003'
+      firmwareId = 'fw-004'
+    } else if (clienteIndex % 3 === 0) { // Alguns clientes usam Mobee 485
+      tipoEquipamentoId = 'tipo-004' // Mobee 485
+      modeloId = 'modelo-004'
+      firmwareId = 'fw-005'
+    }
+    
+    return {
+      id: `equip-${String(index + 11).padStart(3, '0')}`, // +11 para não conflitar com centrais
+      codigo: `${tipoEquipamentoId === 'tipo-002' ? 'MOBEE' : tipoEquipamentoId === 'tipo-003' ? 'MOBAND' : 'MOB485'}-${suite.numero}`,
+      macAddress: gerarMacAddress(index + 10),
+      tcpIp: gerarIP(clienteIndex, suiteNumber),
+      clienteId: suite.clienteId,
+      suiteId: suite.id,
+      tipoEquipamentoId,
+      modeloId,
+      firmwareId,
+      funcoes: `Controle Suíte ${suite.numero}`,
+      tvTe: 'TV1,TV2,TE1',
+      canaisTv: '1,2,3,4,5,6',
+      nomes: `Painel ${suite.numero}`,
+      cenario: `Cenário Suíte ${suite.numero}`,
+      defeito: Math.random() > 0.92, // 8% com defeito
+      livre: false, // Todos associados à sua suíte
+      createdAt: suite.createdAt,
+      updatedAt: suite.updatedAt
+    }
+  }),
   
-  // 70% dos equipamentos associados a suítes, 30% livres
-  const isAssociado = Math.random() > 0.3 && suitesDoCliente.length > 0
-  const suiteId = isAssociado ? suitesDoCliente[Math.floor(Math.random() * suitesDoCliente.length)]?.id : undefined
-  
-  return {
-    id: `equip-${String(i + 1).padStart(3, '0')}`,
-    codigo: `ECX${String(i + 1).padStart(4, '0')}`,
-    macAddress: gerarMacAddress(i),
-    clienteId,
-    suiteId,
-    tipoEquipamentoId: tiposEquipamento[tipoIndex].id,
-    modeloId: modelosEquipamento[modeloIndex].id,
-    firmwareId: firmwaresEquipamento[modeloIndex].id,
-    funcoes: `Função ${['A', 'B', 'C', 'D'][Math.floor(Math.random() * 4)]}`,
-    tvTe: Math.random() > 0.5 ? 'TV1,TV2' : 'TE1',
-    canaisTv: '1,2,3,4,5',
-    nomes: `Equipamento ${i + 1}`,
-    cenario: `Cenário ${Math.floor(Math.random() * 5) + 1}`,
-    defeito: Math.random() > 0.9, // 10% com defeito
-    livre: !isAssociado,
-    createdAt: '2024-01-01T00:00:00Z',
-    updatedAt: '2024-01-01T00:00:00Z'
-  }
-})
+  // Alguns equipamentos periféricos livres (não associados)
+  ...Array.from({ length: 15 }, (_, i) => {
+    const clienteIndex = i % 10
+    const clienteId = `cliente-${String(clienteIndex + 1).padStart(3, '0')}`
+    const tipos = ['tipo-005', 'tipo-006', 'tipo-007'] // Periféricos, Teclado, Isound
+    const tipoIndex = i % tipos.length
+    
+    return {
+      id: `equip-livre-${String(i + 1).padStart(3, '0')}`,
+      codigo: `LIVRE-${String(i + 1).padStart(3, '0')}`,
+      macAddress: gerarMacAddress(i + 200),
+      tcpIp: gerarIP(clienteIndex, 200 + i),
+      clienteId,
+      suiteId: undefined, // Livres
+      tipoEquipamentoId: tipos[tipoIndex],
+      modeloId: `modelo-${String(parseInt(tipos[tipoIndex].split('-')[1]) + 4).padStart(3, '0')}`,
+      firmwareId: `fw-${String(parseInt(tipos[tipoIndex].split('-')[1]) + 5).padStart(3, '0')}`,
+      funcoes: 'Equipamento de reserva',
+      tvTe: '',
+      canaisTv: '',
+      nomes: `Equipamento Livre ${i + 1}`,
+      cenario: 'Estoque',
+      defeito: Math.random() > 0.85, // 15% com defeito (estoque pode ter mais problemas)
+      livre: true,
+      createdAt: '2024-01-01T00:00:00Z',
+      updatedAt: '2024-01-01T00:00:00Z'
+    }
+  })
+]
 
 // Remoção das unidadesCliente - não existe mais na nova estrutura

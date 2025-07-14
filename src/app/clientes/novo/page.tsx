@@ -1,9 +1,18 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { gruposEmpresariais, cidades, estados } from '../../../data'
+import { 
+  gruposEmpresariais, 
+  paises, 
+  getEstadosPorPais, 
+  getCidadesPorEstado,
+  formatarCodigoPostal,
+  validarCodigoPostal,
+  getPlaceholderCodigoPostal,
+  getLabelCodigoPostal
+} from '../../../data'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Input } from '../../../components/ui/input'
@@ -33,14 +42,16 @@ interface FormData {
   email: string
   grupoEmpresarialId?: string | 'independente'
   
-  // Endereço
+  // Endereço internacional
   endereco: {
+    paisId: string
+    estadoId: string
+    cidadeId: string
     logradouro: string
     numero: string
     complemento?: string
     bairro: string
-    cep: string
-    cidadeId: string
+    codigoPostal: string
   }
   
   // Opcional
@@ -52,11 +63,13 @@ interface FormErrors {
   cnpj?: string
   telefone?: string
   email?: string
+  'endereco.paisId'?: string
+  'endereco.estadoId'?: string
+  'endereco.cidadeId'?: string
   'endereco.logradouro'?: string
   'endereco.numero'?: string
   'endereco.bairro'?: string
-  'endereco.cep'?: string
-  'endereco.cidadeId'?: string
+  'endereco.codigoPostal'?: string
 }
 
 export default function NovoClientePage() {
@@ -68,17 +81,64 @@ export default function NovoClientePage() {
     email: '',
     grupoEmpresarialId: 'independente',
     endereco: {
+      paisId: '',
+      estadoId: '',
+      cidadeId: '',
       logradouro: '',
       numero: '',
       complemento: '',
       bairro: '',
-      cep: '',
-      cidadeId: ''
+      codigoPostal: ''
     },
     descricao: ''
   })
   const [errors, setErrors] = useState<FormErrors>({})
   const [loading, setLoading] = useState(false)
+
+  // Estados disponíveis baseados no país selecionado
+  const [estadosDisponiveis, setEstadosDisponiveis] = useState<any[]>([])
+  const [cidadesDisponiveis, setCidadesDisponiveis] = useState<any[]>([])
+
+  // Atualizar estados quando país mudar
+  useEffect(() => {
+    if (formData.endereco.paisId) {
+      const estados = getEstadosPorPais(formData.endereco.paisId)
+      setEstadosDisponiveis(estados)
+      
+      // Limpar estado e cidade selecionados
+      setFormData(prev => ({
+        ...prev,
+        endereco: {
+          ...prev.endereco,
+          estadoId: '',
+          cidadeId: ''
+        }
+      }))
+      setCidadesDisponiveis([])
+    } else {
+      setEstadosDisponiveis([])
+      setCidadesDisponiveis([])
+    }
+  }, [formData.endereco.paisId])
+
+  // Atualizar cidades quando estado mudar
+  useEffect(() => {
+    if (formData.endereco.estadoId) {
+      const cidades = getCidadesPorEstado(formData.endereco.estadoId)
+      setCidadesDisponiveis(cidades)
+      
+      // Limpar cidade selecionada
+      setFormData(prev => ({
+        ...prev,
+        endereco: {
+          ...prev.endereco,
+          cidadeId: ''
+        }
+      }))
+    } else {
+      setCidadesDisponiveis([])
+    }
+  }, [formData.endereco.estadoId])
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {}
@@ -90,7 +150,7 @@ export default function NovoClientePage() {
 
     if (!formData.cnpj.trim()) {
       newErrors.cnpj = 'CNPJ é obrigatório'
-    } else if (!/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/.test(formData.cnpj) && formData.cnpj.length > 0) {
+    } else if (formData.endereco.paisId === 'brasil' && !/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$/.test(formData.cnpj)) {
       newErrors.cnpj = 'CNPJ deve ter o formato XX.XXX.XXX/XXXX-XX'
     }
 
@@ -105,6 +165,18 @@ export default function NovoClientePage() {
     }
 
     // Validações de endereço
+    if (!formData.endereco.paisId) {
+      newErrors['endereco.paisId'] = 'País é obrigatório'
+    }
+
+    if (!formData.endereco.estadoId) {
+      newErrors['endereco.estadoId'] = 'Estado/Província é obrigatório'
+    }
+
+    if (!formData.endereco.cidadeId) {
+      newErrors['endereco.cidadeId'] = 'Cidade é obrigatória'
+    }
+
     if (!formData.endereco.logradouro.trim()) {
       newErrors['endereco.logradouro'] = 'Logradouro é obrigatório'
     }
@@ -117,14 +189,10 @@ export default function NovoClientePage() {
       newErrors['endereco.bairro'] = 'Bairro é obrigatório'
     }
 
-    if (!formData.endereco.cep.trim()) {
-      newErrors['endereco.cep'] = 'CEP é obrigatório'
-    } else if (!/^\d{5}-\d{3}$/.test(formData.endereco.cep) && formData.endereco.cep.length > 0) {
-      newErrors['endereco.cep'] = 'CEP deve ter o formato XXXXX-XXX'
-    }
-
-    if (!formData.endereco.cidadeId) {
-      newErrors['endereco.cidadeId'] = 'Cidade é obrigatória'
+    if (!formData.endereco.codigoPostal.trim()) {
+      newErrors['endereco.codigoPostal'] = `${getLabelCodigoPostal(formData.endereco.paisId)} é obrigatório`
+    } else if (formData.endereco.paisId && !validarCodigoPostal(formData.endereco.codigoPostal, formData.endereco.paisId)) {
+      newErrors['endereco.codigoPostal'] = `${getLabelCodigoPostal(formData.endereco.paisId)} deve ter o formato ${getPlaceholderCodigoPostal(formData.endereco.paisId)}`
     }
 
     setErrors(newErrors)
@@ -164,6 +232,12 @@ export default function NovoClientePage() {
   const handleInputChange = (field: string, value: string) => {
     if (field.startsWith('endereco.')) {
       const enderecoField = field.replace('endereco.', '') as keyof FormData['endereco']
+      
+      // Formatação especial para código postal
+      if (enderecoField === 'codigoPostal' && formData.endereco.paisId) {
+        value = formatarCodigoPostal(value, formData.endereco.paisId)
+      }
+      
       setFormData(prev => ({
         ...prev,
         endereco: {
@@ -205,17 +279,10 @@ export default function NovoClientePage() {
     return value
   }
 
-  const formatCEP = (value: string) => {
-    const numbers = value.replace(/\D/g, '')
-    if (numbers.length <= 8) {
-      return numbers.replace(/^(\d{5})(\d{3})$/, '$1-$2')
-    }
-    return value
-  }
-
-  // Obter cidade selecionada
-  const cidadeSelecionada = cidades.find(c => c.id === formData.endereco.cidadeId)
-  const estadoSelecionado = cidadeSelecionada ? estados.find(e => e.id === cidadeSelecionada.estadoId) : null
+  // Obter informações de localização selecionada
+  const paisSelecionado = paises.find(p => p.id === formData.endereco.paisId)
+  const estadoSelecionado = estadosDisponiveis.find(e => e.id === formData.endereco.estadoId)
+  const cidadeSelecionada = cidadesDisponiveis.find(c => c.id === formData.endereco.cidadeId)
 
   return (
     <div className="p-6 max-w-5xl mx-auto space-y-6">
@@ -377,7 +444,7 @@ export default function NovoClientePage() {
           </CardContent>
         </Card>
 
-        {/* Endereço */}
+        {/* Endereço Internacional */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
@@ -390,6 +457,108 @@ export default function NovoClientePage() {
           </CardHeader>
           
           <CardContent className="space-y-4">
+            {/* País, Estado e Cidade */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="pais">País *</Label>
+                <Select 
+                  value={formData.endereco.paisId} 
+                  onValueChange={(value) => handleInputChange('endereco.paisId', value)}
+                >
+                  <SelectTrigger className={errors['endereco.paisId'] ? 'border-destructive' : ''}>
+                    <SelectValue placeholder="Selecione o país..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {paises.map(pais => (
+                      <SelectItem key={pais.id} value={pais.id}>
+                        <div className="flex items-center gap-2">
+                          <Globe className="h-4 w-4" />
+                          {pais.nome}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors['endereco.paisId'] && (
+                  <div className="flex items-center gap-1 text-sm text-destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors['endereco.paisId']}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="estado">Estado/Província *</Label>
+                <Select 
+                  value={formData.endereco.estadoId} 
+                  onValueChange={(value) => handleInputChange('endereco.estadoId', value)}
+                  disabled={!formData.endereco.paisId}
+                >
+                  <SelectTrigger className={errors['endereco.estadoId'] ? 'border-destructive' : ''}>
+                    <SelectValue placeholder={
+                      formData.endereco.paisId 
+                        ? "Selecione o estado..." 
+                        : "Primeiro selecione o país"
+                    } />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {estadosDisponiveis.map(estado => (
+                      <SelectItem key={estado.id} value={estado.id}>
+                        {estado.nome} ({estado.sigla})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors['endereco.estadoId'] && (
+                  <div className="flex items-center gap-1 text-sm text-destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors['endereco.estadoId']}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="cidade">Cidade *</Label>
+                <Select 
+                  value={formData.endereco.cidadeId} 
+                  onValueChange={(value) => handleInputChange('endereco.cidadeId', value)}
+                  disabled={!formData.endereco.estadoId}
+                >
+                  <SelectTrigger className={errors['endereco.cidadeId'] ? 'border-destructive' : ''}>
+                    <SelectValue placeholder={
+                      formData.endereco.estadoId 
+                        ? "Selecione a cidade..." 
+                        : "Primeiro selecione o estado"
+                    } />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cidadesDisponiveis.map(cidade => (
+                      <SelectItem key={cidade.id} value={cidade.id}>
+                        {cidade.nome}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors['endereco.cidadeId'] && (
+                  <div className="flex items-center gap-1 text-sm text-destructive">
+                    <AlertCircle className="h-4 w-4" />
+                    {errors['endereco.cidadeId']}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Localização selecionada */}
+            {paisSelecionado && estadoSelecionado && cidadeSelecionada && (
+              <div className="flex items-center gap-2 p-3 bg-muted rounded-lg">
+                <MapPin className="h-4 w-4 text-muted-foreground" />
+                <Badge variant="outline">
+                  {cidadeSelecionada.nome}, {estadoSelecionado.nome}, {paisSelecionado.nome}
+                </Badge>
+              </div>
+            )}
+
+            {/* Logradouro e Número */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="md:col-span-2 space-y-2">
                 <Label htmlFor="logradouro">Logradouro *</Label>
@@ -426,6 +595,7 @@ export default function NovoClientePage() {
               </div>
             </div>
 
+            {/* Complemento e Bairro */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="complemento">Complemento</Label>
@@ -455,61 +625,27 @@ export default function NovoClientePage() {
               </div>
             </div>
 
+            {/* Código Postal */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="cep">CEP *</Label>
+                <Label htmlFor="codigoPostal">
+                  {formData.endereco.paisId ? getLabelCodigoPostal(formData.endereco.paisId) : 'Código Postal'} *
+                </Label>
                 <Input
-                  id="cep"
-                  value={formData.endereco.cep}
-                  onChange={(e) => {
-                    const formatted = formatCEP(e.target.value)
-                    handleInputChange('endereco.cep', formatted)
-                  }}
-                  placeholder="XXXXX-XXX"
-                  className={errors['endereco.cep'] ? 'border-destructive' : ''}
-                  maxLength={9}
+                  id="codigoPostal"
+                  value={formData.endereco.codigoPostal}
+                  onChange={(e) => handleInputChange('endereco.codigoPostal', e.target.value)}
+                  placeholder={
+                    formData.endereco.paisId 
+                      ? getPlaceholderCodigoPostal(formData.endereco.paisId)
+                      : 'Código postal'
+                  }
+                  className={errors['endereco.codigoPostal'] ? 'border-destructive' : ''}
                 />
-                {errors['endereco.cep'] && (
+                {errors['endereco.codigoPostal'] && (
                   <div className="flex items-center gap-1 text-sm text-destructive">
                     <AlertCircle className="h-4 w-4" />
-                    {errors['endereco.cep']}
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="cidade">Cidade *</Label>
-                <Select 
-                  value={formData.endereco.cidadeId} 
-                  onValueChange={(value) => handleInputChange('endereco.cidadeId', value)}
-                >
-                  <SelectTrigger className={errors['endereco.cidadeId'] ? 'border-destructive' : ''}>
-                    <SelectValue placeholder="Selecione uma cidade..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {cidades.map(cidade => {
-                      const estado = estados.find(e => e.id === cidade.estadoId)
-                      return (
-                        <SelectItem key={cidade.id} value={cidade.id}>
-                          {cidade.nome} - {estado?.sigla}
-                        </SelectItem>
-                      )
-                    })}
-                  </SelectContent>
-                </Select>
-                {errors['endereco.cidadeId'] && (
-                  <div className="flex items-center gap-1 text-sm text-destructive">
-                    <AlertCircle className="h-4 w-4" />
-                    {errors['endereco.cidadeId']}
-                  </div>
-                )}
-                
-                {estadoSelecionado && (
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline">
-                      <Globe className="h-3 w-3 mr-1" />
-                      {estadoSelecionado.nome} - Brasil
-                    </Badge>
+                    {errors['endereco.codigoPostal']}
                   </div>
                 )}
               </div>

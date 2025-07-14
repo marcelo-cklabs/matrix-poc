@@ -20,7 +20,9 @@ import {
   Plus,
   List,
   AlertTriangle,
-  Clock
+  Clock,
+  Bed,
+  Tag
 } from 'lucide-react'
 
 interface MenuItem {
@@ -52,7 +54,8 @@ const menuItems: MenuItem[] = [
     children: [
       { icon: List, label: 'Lista de Clientes', href: '/clientes' },
       { icon: Plus, label: 'Cadastrar Cliente', href: '/clientes/novo', requiresRole: 'gerente_suporte' },
-      { icon: Building2, label: 'Gerenciar Unidades', href: '/clientes/unidades' }
+      { icon: Bed, label: 'Gerenciar Suítes', href: '/clientes/suites' },
+      { icon: Tag, label: 'Categorias de Suíte', href: '/clientes/categorias-suite' }
     ]
   },
   {

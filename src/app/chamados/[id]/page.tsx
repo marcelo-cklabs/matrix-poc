@@ -36,7 +36,6 @@ import {
   HistoricoChamado, 
   UsuarioEcxus, 
   Cliente, 
-  UnidadeCliente, 
   Suite, 
   Equipamento 
 } from '@/types'
@@ -44,8 +43,6 @@ import {
   chamados, 
   usuariosEcxus, 
   clientes, 
-  unidadesCliente, 
-  suites, 
   equipamentos 
 } from '@/data'
 import Link from 'next/link'
@@ -103,15 +100,13 @@ function ChamadoDetalhesContent() {
     return clientes.find(c => c.id === chamado.clienteId)
   }, [chamado])
 
-  const unidadeCliente = useMemo(() => {
-    if (!chamado) return null
-    return unidadesCliente.find(u => u.id === chamado.unidadeClienteId)
-  }, [chamado])
+  // Removido - a nova estrutura não usa unidadeCliente
+  // O cliente já contém todas as informações necessárias
 
   const suite = useMemo(() => {
-    if (!chamado || !chamado.suiteId) return null
-    return suites.find(s => s.id === chamado.suiteId)
-  }, [chamado])
+    if (!chamado || !chamado.suiteId || !cliente) return null
+    return cliente.suites.find(s => s.id === chamado.suiteId)
+  }, [chamado, cliente])
 
   const equipamento = useMemo(() => {
     if (!chamado || !chamado.equipamentoId) return null
@@ -134,7 +129,7 @@ function ChamadoDetalhesContent() {
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            Chamado não encontrado ou você não tem permissão para visualizá-lo.
+            Chamado "{chamadoId}" não encontrado ou você não tem permissão para visualizá-lo.
           </AlertDescription>
         </Alert>
         <div className="mt-4">
@@ -337,18 +332,16 @@ function ChamadoDetalhesContent() {
                   </p>
                 </div>
 
-                {/* Unidade */}
+                {/* Endereço do Cliente */}
                 <div>
-                  <Label className="text-sm text-muted-foreground">Unidade</Label>
+                  <Label className="text-sm text-muted-foreground">Endereço</Label>
                   <div className="flex items-center gap-2 mt-1">
                     <Building2 className="h-4 w-4" />
-                    <span className="font-medium">{unidadeCliente?.nome}</span>
+                    <span className="font-medium">Ver endereço completo</span>
                   </div>
-                  {unidadeCliente?.telefone && (
-                    <p className="text-xs text-muted-foreground">
-                      Tel: {unidadeCliente.telefone}
-                    </p>
-                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Tel: {cliente?.telefone}
+                  </p>
                 </div>
 
                 {/* Suíte (se houver) */}

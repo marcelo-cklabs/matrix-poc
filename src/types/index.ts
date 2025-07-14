@@ -40,10 +40,12 @@ export interface Endereco {
   numero: string;
   complemento?: string;
   bairro: string;
-  cep: string;
+  codigoPostal: string; // CEP (Brasil) ou Código Postal (outros países)
   cidadeId: string;
   // Referências para exibição (populadas via join)
   cidade?: Cidade;
+  estado?: Estado;
+  pais?: Pais;
   // Campos de auditoria
   createdAt: string;
   updatedAt: string;
@@ -101,6 +103,7 @@ export interface Equipamento {
   id: string;
   codigo: string;
   macAddress: string;
+  tcpIp?: string; // IP do equipamento na rede interna
   clienteId: string; // Agora liga diretamente ao cliente
   suiteId?: string; // null = equipamento não associado
   tipoEquipamentoId: string;
