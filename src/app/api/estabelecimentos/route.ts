@@ -1,55 +1,39 @@
 import { NextResponse } from 'next/server';
-import { query } from '@/lib/database';
+import { clientes } from '@/data/clientes';
 
 export async function GET() {
   try {
-    // Query direta para buscar estabelecimentos com dados do cliente
-    const estabelecimentos = await query(`
-      SELECT 
-        e.id,
-        e.cliente_id as clienteId,
-        e.nome,
-        e.telefone,
-        e.endereco,
-        e.ativo,
-        e.full_name as fullName,
-        e.service_token as serviceToken,
-        c.id as 'cliente.id',
-        c.nome as 'cliente.nome',
-        c.descricao as 'cliente.descricao',
-        c.telefone as 'cliente.telefone',
-        c.endereco as 'cliente.endereco',
-        c.identificacao as 'cliente.identificacao'
-      FROM estabelecimentos e
-      JOIN clientes c ON e.cliente_id = c.id
-      WHERE e.ativo = 1
-      ORDER BY c.nome, e.nome
-    `);
+    console.log('📊 Retornando dados mockados de estabelecimentos...');
+    
+    // Simular delay de API real
+    await new Promise(resolve => setTimeout(resolve, 150));
+    
+    // Extrair estabelecimentos dos dados de clientes
+    const estabelecimentos = clientes.flatMap(cliente => 
+      cliente.unidades.map(unidade => ({
+        id: unidade.id,
+        clienteId: cliente.id,
+        nome: unidade.nome,
+        telefone: unidade.telefone || cliente.telefone,
+        endereco: `${unidade.endereco.rua}, ${unidade.endereco.numero} - ${unidade.endereco.bairro}, ${unidade.endereco.cidade}/${unidade.endereco.estado}`,
+        ativo: true,
+        fullName: `${cliente.nome} - ${unidade.nome}`,
+        serviceToken: `token_${unidade.id}`,
+        cliente: {
+          id: cliente.id,
+          nome: cliente.nome,
+          descricao: cliente.descricao || `Cliente ${cliente.nome}`,
+          telefone: cliente.telefone,
+          endereco: cliente.endereco,
+          identificacao: cliente.cnpj
+        }
+      }))
+    );
 
-    // Transformar os dados para o formato esperado
-    const estabelecimentosFormatados = estabelecimentos.map((est: any) => ({
-      id: est.id,
-      clienteId: est.clienteId,
-      nome: est.nome,
-      telefone: est.telefone,
-      endereco: est.endereco,
-      ativo: est.ativo === 1,
-      fullName: est.fullName,
-      serviceToken: est.serviceToken,
-      cliente: {
-        id: est['cliente.id'],
-        nome: est['cliente.nome'],
-        descricao: est['cliente.descricao'],
-        telefone: est['cliente.telefone'],
-        endereco: est['cliente.endereco'],
-        identificacao: est['cliente.identificacao']
-      }
-    }));
-
-    console.log('Estabelecimentos carregados do SQLite:', estabelecimentosFormatados.length);
-    return NextResponse.json(estabelecimentosFormatados);
+    console.log('✅ Estabelecimentos carregados dos dados de teste:', estabelecimentos.length);
+    return NextResponse.json(estabelecimentos);
   } catch (error) {
-    console.error('Erro ao carregar estabelecimentos do SQLite:', error);
+    console.error('Erro ao carregar estabelecimentos dos dados de teste:', error);
     return NextResponse.json(
       { 
         error: 'Erro ao carregar dados de estabelecimentos',

@@ -1,6 +1,5 @@
 // src/app/api/health/route.ts
 import { NextResponse } from 'next/server';
-import { getDatabaseInfo, diagnosticDatabase } from '@/lib/database';
 
 export async function GET() {
   try {
@@ -23,40 +22,19 @@ export async function GET() {
       }
     };
 
-    // Verificar banco de dados
-    let databaseHealth = null;
-    try {
-      const dbInfo = await getDatabaseInfo();
-      const dbDiagnostic = await diagnosticDatabase();
-      
-      databaseHealth = {
-        type: dbInfo.type,
-        platform: dbInfo.platform,
-        nodeEnv: dbInfo.nodeEnv,
-        connected: dbDiagnostic,
-        status: dbDiagnostic ? 'healthy' : 'unhealthy'
-      };
-      
-      // Se o banco estiver com problemas, marcar health check como degraded
-      if (!dbDiagnostic) {
-        healthCheck.status = 'degraded';
-      }
-    } catch (error) {
-      console.error('Database health check failed:', error);
-      databaseHealth = {
-        status: 'error',
-        error: error instanceof Error ? error.message : 'Unknown database error'
-      };
-      healthCheck.status = 'degraded';
-    }
+    // Sistema usando dados de teste (sem banco)
+    const dataHealth = {
+      type: 'mock-data',
+      status: 'healthy',
+      description: 'Sistema usando dados de teste em memória'
+    };
 
     const response = {
       ...healthCheck,
-      database: databaseHealth
+      database: dataHealth
     };
 
-    const statusCode = healthCheck.status === 'ok' ? 200 : 503;
-    return NextResponse.json(response, { status: statusCode });
+    return NextResponse.json(response, { status: 200 });
     
   } catch (error) {
     console.error('Health check failed:', error);
