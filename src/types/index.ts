@@ -312,6 +312,8 @@ export interface BreadcrumbItem {
   href?: string;
 }
 
+// ===== HIERARQUIA INFO (ATUALIZADA) =====
+
 export interface HierarquiaInfo {
   grupoEmpresarial?: { id: string; nome: string };
   cliente: { id: string; nome: string };
@@ -323,4 +325,5 @@ export interface HierarquiaInfo {
 /** @deprecated Use Cliente - mantido para compatibilidade */
 export type DashboardStats = DashboardData['resumo'];
 
-// Remover UnidadeCliente - não existe mais
+// NOTA: UnidadeCliente foi removida - não existe mais na nova estrutura
+// A hierarquia agora é: GrupoEmpresarial → Cliente → Suite

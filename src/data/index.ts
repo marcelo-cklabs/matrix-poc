@@ -5,8 +5,16 @@ export * from './grupos-empresariais'
 export * from './clientes'
 export * from './usuarios-ecxus'
 export * from './chamados'
-// export * from './mock-data' // Removido para evitar conflitos, imports específicos abaixo
-export { equipamentos, suites, categoriasSuite, tiposEquipamento, modelosEquipamento, firmwaresEquipamento } from './mock-data'
+
+// Exports específicos do mock-data (sem unidadesCliente)
+export { 
+  equipamentos, 
+  suites, 
+  categoriasSuite, 
+  tiposEquipamento, 
+  modelosEquipamento, 
+  firmwaresEquipamento 
+} from './mock-data'
 
 import { DashboardData, EstatisticasChamados } from '../types'
 import { chamados } from './chamados'
@@ -168,3 +176,6 @@ export const dashboardData: DashboardData = {
     }
   ]
 }
+
+// NOTA: unidadesCliente foi removido - não existe mais na estrutura atual
+// A hierarquia é agora: GrupoEmpresarial → Cliente → Suite

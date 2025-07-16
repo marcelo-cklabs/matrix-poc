@@ -21,7 +21,7 @@ import {
   Monitor,
   FileText
 } from 'lucide-react'
-import { gruposEmpresariais, clientes, unidadesCliente, suites, equipamentos } from '@/data'
+import { gruposEmpresariais, clientes, suites, equipamentos } from '@/data'
 import Link from 'next/link'
 
 export default function NovoChamadoPage() {
@@ -38,11 +38,9 @@ function NovoChamadoContent() {
   const {
     grupoSelecionado,
     clienteSelecionado,
-    unidadeSelecionada,
     suiteSelecionada,
     setGrupoSelecionado,
     setClienteSelecionado,
-    setUnidadaSelecionada,
     setSuiteSelecionada,
     hierarquiaValida
   } = useHierarquiaSelector()
@@ -61,9 +59,9 @@ function NovoChamadoContent() {
   const [loading, setLoading] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
 
-  // Obter equipamentos da unidade selecionada
-  const equipamentosDisponiveis = unidadeSelecionada 
-    ? equipamentos.filter(eq => eq.unidadeClienteId === unidadaSelecionada)
+  // Obter equipamentos do cliente selecionado
+  const equipamentosDisponiveis = clienteSelecionado 
+    ? equipamentos.filter(eq => eq.clienteId === clienteSelecionado)
     : []
 
   // Obter equipamentos da suíte selecionada
@@ -124,7 +122,6 @@ function NovoChamadoContent() {
       const novoChamado = {
         id: `chamado-${Date.now()}`,
         clienteId: clienteSelecionado,
-        unidadeClienteId: unidadeSelecionada || '',
         suiteId: suiteSelecionada || undefined,
         equipamentoId: equipamentoId || undefined,
         titulo: titulo.trim(),
@@ -182,15 +179,12 @@ function NovoChamadoContent() {
           <HierarquiaSelector
             gruposEmpresariais={gruposEmpresariais}
             clientes={clientes}
-            unidadesCliente={unidadesCliente}
             suites={suites}
             grupoSelecionado={grupoSelecionado}
             clienteSelecionado={clienteSelecionado}
-            unidadaSelecionada={unidadeSelecionada}
             suiteSelecionada={suiteSelecionada}
             onGrupoChange={setGrupoSelecionado}
             onClienteChange={setClienteSelecionado}
-            onUnidadeChange={setUnidadaSelecionada}
             onSuiteChange={setSuiteSelecionada}
             incluirSuite={true}
             mostrarTitulo={true}
@@ -251,7 +245,7 @@ function NovoChamadoContent() {
                   <Label htmlFor="categoria">
                     Categoria <span className="text-red-500">*</span>
                   </Label>
-                  <Select value={categoria} onValueChange={(value: any) => setCategoria(value)}>
+                  <Select value={categoria || 'none'} onValueChange={(value: any) => setCategoria(value === 'none' ? '' : value)}>
                     <SelectTrigger className={errors.categoria ? 'border-red-500' : ''}>
                       <SelectValue placeholder="Selecione a categoria..." />
                     </SelectTrigger>
@@ -269,7 +263,7 @@ function NovoChamadoContent() {
                   <Label htmlFor="prioridade">
                     Prioridade <span className="text-red-500">*</span>
                   </Label>
-                  <Select value={prioridade} onValueChange={(value: any) => setPrioridade(value)}>
+                  <Select value={prioridade || 'none'} onValueChange={(value: any) => setPrioridade(value === 'none' ? '' : value)}>
                     <SelectTrigger className={errors.prioridade ? 'border-red-500' : ''}>
                       <SelectValue placeholder="Selecione a prioridade..." />
                     </SelectTrigger>
@@ -292,12 +286,12 @@ function NovoChamadoContent() {
                   <Label htmlFor="equipamento">
                     Equipamento Relacionado (Opcional)
                   </Label>
-                  <Select value={equipamentoId} onValueChange={setEquipamentoId}>
+                  <Select value={equipamentoId || 'none'} onValueChange={(value) => setEquipamentoId(value === 'none' ? '' : value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione um equipamento específico..." />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Nenhum equipamento específico</SelectItem>
+                      <SelectItem value="none">Nenhum equipamento específico</SelectItem>
                       {(suiteSelecionada ? equipamentosSuite : equipamentosDisponiveis).map(equipamento => (
                         <SelectItem key={equipamento.id} value={equipamento.id}>
                           {equipamento.codigo} - {equipamento.tipoEquipamentoId}
@@ -389,19 +383,6 @@ function NovoChamadoContent() {
                 </div>
               )}
 
-              {/* Unidade Selecionada */}
-              {unidadaSelecionada && (
-                <div className="space-y-2">
-                  <Label className="text-sm text-muted-foreground">Unidade</Label>
-                  <div className="flex items-center gap-2">
-                    <Building2 className="h-4 w-4" />
-                    <span className="text-sm">
-                      {unidadesCliente.find(u => u.id === unidadaSelecionada)?.nome}
-                    </span>
-                  </div>
-                </div>
-              )}
-
               {/* Suíte Selecionada */}
               {suiteSelecionada && (
                 <div className="space-y-2">
@@ -409,7 +390,7 @@ function NovoChamadoContent() {
                   <div className="flex items-center gap-2">
                     <FileText className="h-4 w-4" />
                     <span className="text-sm">
-                      Suíte {suites.find(s => s.id === suiteSelecionada)?.numero}
+                      Suíte {clientes.find(c => c.id === clienteSelecionado)?.suites.find(s => s.id === suiteSelecionada)?.numero}
                     </span>
                   </div>
                 </div>

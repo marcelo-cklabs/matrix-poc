@@ -8,7 +8,6 @@ import { Building2, MapPin, Users } from 'lucide-react'
 import { 
   GrupoEmpresarial, 
   Cliente, 
-  UnidadeCliente, 
   Suite,
   HierarquiaInfo 
 } from '@/types'
@@ -17,25 +16,21 @@ interface HierarquiaSelectorProps {
   // Dados para popular os selects
   gruposEmpresariais: GrupoEmpresarial[]
   clientes: Cliente[]
-  unidadesCliente: UnidadeCliente[]
   suites?: Suite[]
   
   // Valores selecionados (controlado)
   grupoSelecionado?: string
   clienteSelecionado?: string
-  unidadeSelecionada?: string
   suiteSelecionada?: string
   
   // Callbacks para mudanças
   onGrupoChange?: (grupoId: string | undefined) => void
   onClienteChange?: (clienteId: string) => void
-  onUnidadeChange?: (unidadeId: string | undefined) => void
   onSuiteChange?: (suiteId: string | undefined) => void
   
   // Configurações
   incluirSuite?: boolean
   obrigatorioCliente?: boolean
-  obrigatorioUnidade?: boolean
   mostrarTitulo?: boolean
   compacto?: boolean
   
@@ -46,19 +41,15 @@ interface HierarquiaSelectorProps {
 export function HierarquiaSelector({
   gruposEmpresariais,
   clientes,
-  unidadesCliente,
   suites = [],
   grupoSelecionado,
   clienteSelecionado,
-  unidadeSelecionada,
   suiteSelecionada,
   onGrupoChange,
   onClienteChange,
-  onUnidadeChange,
   onSuiteChange,
   incluirSuite = false,
   obrigatorioCliente = true,
-  obrigatorioUnidade = false,
   mostrarTitulo = true,
   compacto = false,
   loading = false
@@ -66,7 +57,6 @@ export function HierarquiaSelector({
   
   // Estados internos para filtros dinâmicos
   const [clientesFiltrados, setClientesFiltrados] = useState<Cliente[]>([])
-  const [unidadesFiltradas, setUnidadesFiltradas] = useState<UnidadeCliente[]>([])
   const [suitesFiltradas, setSuitesFiltradas] = useState<Suite[]>([])
   
   // Estado de informações da hierarquia selecionada
@@ -77,75 +67,56 @@ export function HierarquiaSelector({
     if (grupoSelecionado) {
       const clientesDoGrupo = clientes.filter(c => c.grupoEmpresarialId === grupoSelecionado)
       setClientesFiltrados(clientesDoGrupo)
+      
+      // Reset seleção de cliente se não for mais válida
+      if (onClienteChange && clienteSelecionado) {
+        const clienteAindaValido = clientesDoGrupo.some(c => c.id === clienteSelecionado)
+        if (!clienteAindaValido) {
+          onClienteChange('')
+        }
+      }
     } else {
       setClientesFiltrados(clientes)
     }
-    
-    // Reset seleções dependentes quando grupo mudar
-    if (onClienteChange && clienteSelecionado) {
-      const clienteAindaValido = clientesFiltrados.some(c => c.id === clienteSelecionado)
-      if (!clienteAindaValido) {
-        onClienteChange('')
-      }
-    }
-  }, [grupoSelecionado, clientes, clienteSelecionado])
+  }, [grupoSelecionado, clientes, clienteSelecionado, onClienteChange])
 
-  // Filtrar unidades quando cliente for selecionado
+  // Filtrar suites quando cliente for selecionado
   useEffect(() => {
     if (clienteSelecionado) {
-      const unidadesDoCliente = unidadesCliente.filter(u => u.clienteId === clienteSelecionado)
-      setUnidadesFiltradas(unidadesDoCliente)
-    } else {
-      setUnidadesFiltradas([])
-    }
-    
-    // Reset unidade se não for mais válida
-    if (onUnidadeChange && unidadaSelecionada) {
-      const unidadeAindaValida = unidadesFiltradas.some(u => u.id === unidadaSelecionada)
-      if (!unidadeAindaValida) {
-        onUnidadeChange(undefined)
+      const cliente = clientes.find(c => c.id === clienteSelecionado)
+      const suitesDoCliente = cliente?.suites || []
+      setSuitesFiltradas(suitesDoCliente)
+      
+      // Reset suite se não for mais válida
+      if (onSuiteChange && suiteSelecionada) {
+        const suiteAindaValida = suitesDoCliente.some(s => s.id === suiteSelecionada)
+        if (!suiteAindaValida) {
+          onSuiteChange(undefined)
+        }
       }
-    }
-  }, [clienteSelecionado, unidadesCliente, unidadaSelecionada])
-
-  // Filtrar suítes quando unidade for selecionada
-  useEffect(() => {
-    if (unidadaSelecionada && incluirSuite) {
-      const suitesComUnidade = suites.filter(s => s.unidadeClienteId === unidadaSelecionada)
-      setSuitesFiltradas(suitesComUnidade)
     } else {
       setSuitesFiltradas([])
     }
-    
-    // Reset suíte se não for mais válida
-    if (onSuiteChange && suiteSelecionada) {
-      const suiteAindaValida = suitesFiltradas.some(s => s.id === suiteSelecionada)
-      if (!suiteAindaValida) {
-        onSuiteChange(undefined)
-      }
-    }
-  }, [unidadaSelecionada, suites, incluirSuite, suiteSelecionada])
+  }, [clienteSelecionado, clientes, suiteSelecionada, onSuiteChange])
 
   // Atualizar informações da hierarquia
   useEffect(() => {
     if (clienteSelecionado) {
       const cliente = clientes.find(c => c.id === clienteSelecionado)
       const grupo = grupoSelecionado ? gruposEmpresariais.find(g => g.id === grupoSelecionado) : undefined
-      const unidade = unidadaSelecionada ? unidadesCliente.find(u => u.id === unidadaSelecionada) : undefined
-      const suite = suiteSelecionada ? suites.find(s => s.id === suiteSelecionada) : undefined
+      const suite = suiteSelecionada ? suitesFiltradas.find(s => s.id === suiteSelecionada) : undefined
       
       if (cliente) {
         setHierarquiaInfo({
           grupoEmpresarial: grupo ? { id: grupo.id, nome: grupo.nome } : undefined,
           cliente: { id: cliente.id, nome: cliente.nome },
-          unidadeCliente: unidade ? { id: unidade.id, nome: unidade.nome } : undefined,
           suite: suite ? { id: suite.id, numero: suite.numero } : undefined
         })
       }
     } else {
       setHierarquiaInfo(null)
     }
-  }, [grupoSelecionado, clienteSelecionado, unidadaSelecionada, suiteSelecionada, gruposEmpresariais, clientes, unidadesCliente, suites])
+  }, [grupoSelecionado, clienteSelecionado, suiteSelecionada, gruposEmpresariais, clientes, suitesFiltradas])
 
   if (loading) {
     return (
@@ -193,14 +164,14 @@ export function HierarquiaSelector({
               Grupo Empresarial (Opcional)
             </Label>
             <Select
-              value={grupoSelecionado || ''}
-              onValueChange={(value) => onGrupoChange?.(value || undefined)}
+              value={grupoSelecionado || 'none'}
+              onValueChange={(value) => onGrupoChange?.(value === 'none' ? undefined : value)}
             >
               <SelectTrigger id="grupo">
                 <SelectValue placeholder="Selecione um grupo..." />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">Nenhum Grupo</SelectItem>
+                <SelectItem value="none">Nenhum Grupo</SelectItem>
                 {gruposEmpresariais
                   .filter(g => g.ativo)
                   .map(grupo => (
@@ -220,8 +191,8 @@ export function HierarquiaSelector({
               Cliente {obrigatorioCliente && <span className="text-red-500">*</span>}
             </Label>
             <Select
-              value={clienteSelecionado || ''}
-              onValueChange={(value) => onClienteChange?.(value)}
+              value={clienteSelecionado || 'none'}
+              onValueChange={(value) => onClienteChange?.(value === 'none' ? '' : value)}
               disabled={clientesFiltrados.length === 0}
             >
               <SelectTrigger id="cliente">
@@ -251,47 +222,6 @@ export function HierarquiaSelector({
             </Select>
           </div>
 
-          {/* Unidade de Cliente */}
-          <div className="space-y-2">
-            <Label htmlFor="unidade" className="flex items-center gap-2">
-              <MapPin className="h-4 w-4" />
-              Unidade {obrigatorioUnidade && <span className="text-red-500">*</span>}
-            </Label>
-            <Select
-              value={unidadaSelecionada || ''}
-              onValueChange={(value) => onUnidadeChange?.(value || undefined)}
-              disabled={!clienteSelecionado || unidadesFiltradas.length === 0}
-            >
-              <SelectTrigger id="unidade">
-                <SelectValue 
-                  placeholder={
-                    !clienteSelecionado 
-                      ? "Selecione um cliente primeiro" 
-                      : unidadesFiltradas.length === 0
-                      ? "Nenhuma unidade disponível"
-                      : "Selecione uma unidade..."
-                  } 
-                />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Nenhuma Unidade</SelectItem>
-                {unidadesFiltradas
-                  .filter(u => u.ativo)
-                  .map(unidade => (
-                    <SelectItem key={unidade.id} value={unidade.id}>
-                      <div className="flex flex-col">
-                        <span>{unidade.nome}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {unidade.telefone}
-                        </span>
-                      </div>
-                    </SelectItem>
-                  ))
-                }
-              </SelectContent>
-            </Select>
-          </div>
-
           {/* Suíte (Opcional, se incluirSuite = true) */}
           {incluirSuite && (
             <div className="space-y-2">
@@ -300,15 +230,15 @@ export function HierarquiaSelector({
                 Suíte (Opcional)
               </Label>
               <Select
-                value={suiteSelecionada || ''}
-                onValueChange={(value) => onSuiteChange?.(value || undefined)}
-                disabled={!unidadaSelecionada || suitesFiltradas.length === 0}
+                value={suiteSelecionada || 'none'}
+                onValueChange={(value) => onSuiteChange?.(value === 'none' ? undefined : value)}
+                disabled={!clienteSelecionado || suitesFiltradas.length === 0}
               >
                 <SelectTrigger id="suite">
                   <SelectValue 
                     placeholder={
-                      !unidadaSelecionada 
-                        ? "Selecione uma unidade primeiro" 
+                      !clienteSelecionado 
+                        ? "Selecione um cliente primeiro" 
                         : suitesFiltradas.length === 0
                         ? "Nenhuma suíte disponível"
                         : "Selecione uma suíte..."
@@ -316,7 +246,7 @@ export function HierarquiaSelector({
                   />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Nenhuma Suíte</SelectItem>
+                  <SelectItem value="none">Nenhuma Suíte</SelectItem>
                   {suitesFiltradas
                     .filter(s => s.ativo)
                     .map(suite => (
@@ -351,11 +281,6 @@ export function HierarquiaSelector({
               <div>
                 <span className="font-medium">Cliente:</span> {hierarquiaInfo.cliente.nome}
               </div>
-              {hierarquiaInfo.unidadeCliente && (
-                <div>
-                  <span className="font-medium">Unidade:</span> {hierarquiaInfo.unidadeCliente.nome}
-                </div>
-              )}
               {hierarquiaInfo.suite && (
                 <div>
                   <span className="font-medium">Suíte:</span> {hierarquiaInfo.suite.numero}
@@ -373,36 +298,30 @@ export function HierarquiaSelector({
 export function useHierarquiaSelector() {
   const [grupoSelecionado, setGrupoSelecionado] = useState<string | undefined>()
   const [clienteSelecionado, setClienteSelecionado] = useState<string>('')
-  const [unidadeSelecionada, setUnidadaSelecionada] = useState<string | undefined>()
   const [suiteSelecionada, setSuiteSelecionada] = useState<string | undefined>()
 
   const resetHierarquia = () => {
     setGrupoSelecionado(undefined)
     setClienteSelecionado('')
-    setUnidadaSelecionada(undefined)
     setSuiteSelecionada(undefined)
   }
 
   const setHierarquiaCompleta = (data: {
     grupo?: string
     cliente: string
-    unidade?: string
     suite?: string
   }) => {
     setGrupoSelecionado(data.grupo)
     setClienteSelecionado(data.cliente)
-    setUnidadaSelecionada(data.unidade)
     setSuiteSelecionada(data.suite)
   }
 
   return {
     grupoSelecionado,
     clienteSelecionado,
-    unidadaSelecionada,
     suiteSelecionada,
     setGrupoSelecionado,
     setClienteSelecionado,
-    setUnidadaSelecionada,
     setSuiteSelecionada,
     resetHierarquia,
     setHierarquiaCompleta,
