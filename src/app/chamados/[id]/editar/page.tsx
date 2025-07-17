@@ -25,8 +25,7 @@ import {
   chamados, 
   gruposEmpresariais, 
   clientes, 
-  unidadesCliente, 
-  suites, 
+  suites, // Corrigido: removido unidadesCliente
   equipamentos 
 } from '@/data'
 import Link from 'next/link'
@@ -45,15 +44,13 @@ function EditarChamadoContent() {
   const { usuario, isGerente, isTecnico } = useAuth()
   const chamadoId = params.id as string
 
-  // Seletor hierárquico
+  // Seletor hierárquico 
   const {
     grupoSelecionado,
     clienteSelecionado,
-    unidadaSelecionada,
     suiteSelecionada,
     setGrupoSelecionado,
     setClienteSelecionado,
-    setUnidadaSelecionada,
     setSuiteSelecionada,
     hierarquiaValida
   } = useHierarquiaSelector()
@@ -93,7 +90,7 @@ function EditarChamadoContent() {
     return false
   }, [chamado, usuario, isGerente, isTecnico])
 
-  // Carregar dados do chamado
+  // Carregar dados do chamado - CORRIGIDO
   useEffect(() => {
     if (chamado && !chamadoCarregado) {
       // Preencher formulário com dados do chamado
@@ -106,22 +103,21 @@ function EditarChamadoContent() {
       setEmailContato(chamado.emailContato || '')
       setEquipamentoId(chamado.equipamentoId || '')
       
-      // Configurar hierarquia
+      // Configurar hierarquia - CORRIGIDO: removido unidadeSelecionada
       const cliente = clientes.find(c => c.id === chamado.clienteId)
       if (cliente) {
         setGrupoSelecionado(cliente.grupoEmpresarialId)
         setClienteSelecionado(chamado.clienteId)
-        setUnidadaSelecionada(chamado.unidadeClienteId)
         setSuiteSelecionada(chamado.suiteId)
       }
       
       setChamadoCarregado(true)
     }
-  }, [chamado, chamadoCarregado])
+  }, [chamado, chamadoCarregado, setGrupoSelecionado, setClienteSelecionado, setSuiteSelecionada])
 
-  // Obter equipamentos da unidade selecionada
-  const equipamentosDisponiveis = unidadaSelecionada 
-    ? equipamentos.filter(eq => eq.unidadeClienteId === unidadaSelecionada)
+  // Obter equipamentos do cliente selecionado - CORRIGIDO
+  const equipamentosDisponiveis = clienteSelecionado 
+    ? equipamentos.filter(eq => eq.clienteId === clienteSelecionado)
     : []
 
   // Obter equipamentos da suíte selecionada
@@ -205,7 +201,7 @@ function EditarChamadoContent() {
     }
 
     // Validar email se fornecido
-    if (emailContato && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(emailContato)) {
+    if (emailContato && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailContato)) {
       novosErrors.emailContato = 'Email inválido'
     }
 
@@ -213,7 +209,7 @@ function EditarChamadoContent() {
     return Object.keys(novosErrors).length === 0
   }
 
-  // Função para salvar as alterações
+  // Função para salvar as alterações - CORRIGIDO
   const handleSalvar = async () => {
     if (!validarFormulario()) {
       return
@@ -225,11 +221,10 @@ function EditarChamadoContent() {
       // Simular envio para API
       await new Promise(resolve => setTimeout(resolve, 1500))
 
-      // Dados atualizados do chamado
+      // Dados atualizados do chamado - CORRIGIDO: removido unidadeClienteId
       const chamadoAtualizado = {
         ...chamado,
         clienteId: clienteSelecionado,
-        unidadeClienteId: unidadaSelecionada || '',
         suiteId: suiteSelecionada || undefined,
         equipamentoId: equipamentoId || undefined,
         titulo: titulo.trim(),
@@ -279,19 +274,16 @@ function EditarChamadoContent() {
         {/* Formulário Principal */}
         <div className="lg:col-span-2 space-y-6">
           
-          {/* Seleção Hierárquica */}
+          {/* Seleção Hierárquica - CORRIGIDO: removido unidadesCliente e onUnidadeChange */}
           <HierarquiaSelector
             gruposEmpresariais={gruposEmpresariais}
             clientes={clientes}
-            unidadesCliente={unidadesCliente}
             suites={suites}
             grupoSelecionado={grupoSelecionado}
             clienteSelecionado={clienteSelecionado}
-            unidadaSelecionada={unidadaSelecionada}
             suiteSelecionada={suiteSelecionada}
             onGrupoChange={setGrupoSelecionado}
             onClienteChange={setClienteSelecionado}
-            onUnidadeChange={setUnidadaSelecionada}
             onSuiteChange={setSuiteSelecionada}
             incluirSuite={true}
             mostrarTitulo={true}
@@ -393,12 +385,12 @@ function EditarChamadoContent() {
                   <Label htmlFor="equipamento">
                     Equipamento Relacionado (Opcional)
                   </Label>
-                  <Select value={equipamentoId} onValueChange={setEquipamentoId}>
+                  <Select value={equipamentoId || "none"} onValueChange={(value) => setEquipamentoId(value === "none" ? "" : value)}>
                     <SelectTrigger>
                       <SelectValue placeholder="Selecione um equipamento específico..." />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="">Nenhum equipamento específico</SelectItem>
+                      <SelectItem value="none">Nenhum equipamento específico</SelectItem>
                       {(suiteSelecionada ? equipamentosSuite : equipamentosDisponiveis).map(equipamento => (
                         <SelectItem key={equipamento.id} value={equipamento.id}>
                           {equipamento.codigo} - {equipamento.tipoEquipamentoId}
