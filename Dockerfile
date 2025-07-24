@@ -1,63 +1,56 @@
-# Use Node.js 22 Alpine para uma imagem mais leve
+# Multi-stage build para aplicação Next.js otimizada
 FROM node:22-alpine AS base
 
-# Instalar dependências necessárias para Next.js
-RUN apk add --no-cache libc6-compat
-
-# Configurar diretório de trabalho
+# Instalar dependências necessárias
+RUN apk add --no-cache libc6-compat curl
 WORKDIR /app
 
-# Copiar arquivos de dependências
+# Instalar dependências
+FROM base AS deps
 COPY package*.json ./
-
-# Instalar dependências de produção
 RUN npm ci --only=production && npm cache clean --force
 
-# Stage para build
+# Build da aplicação
 FROM base AS builder
 WORKDIR /app
-
-# Copiar dependências já instaladas
-COPY --from=base /app/node_modules ./node_modules
-COPY . .
-
-# Instalar todas as dependências (incluindo dev) para o build
+COPY package*.json ./
 RUN npm ci
 
-# Fazer build da aplicação Next.js
+COPY . .
+
+# Disable Next.js telemetry durante build
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Build da aplicação Next.js
 RUN npm run build
 
-# Stage final para produção
+# Imagem de produção
 FROM base AS runner
 WORKDIR /app
 
-# Criar usuário não-root para segurança
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+# Criar usuário não-root
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
 
 # Copiar arquivos públicos
 COPY --from=builder /app/public ./public
 
-# Criar diretório .next com permissões corretas
-RUN mkdir .next
-RUN chown nextjs:nodejs .next
-
-# Copiar build da aplicação (standalone)
+# Copiar build standalone
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-# Mudar para usuário não-root
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:3000/api/health || exit 1
+
 USER nextjs
 
-# Expor a porta 3000
 EXPOSE 3000
 
-# Definir variáveis de ambiente para produção
-ENV NODE_ENV=production
-ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
-ENV NEXT_PUBLIC_APP_NAME="Matrix"
-ENV NEXT_PUBLIC_APP_VERSION="1.0.0"
-
-# Comando para iniciar a aplicação
+# Iniciar aplicação com host 0.0.0.0 para aceitar conexões externas
 CMD ["node", "server.js"]

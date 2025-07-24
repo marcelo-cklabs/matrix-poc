@@ -307,7 +307,7 @@ stages:
                 - powershell: |
                     Write-Host "Iniciando deploy DEV do Matrix POC..."
 
-                    $deployCommand = "docker run -d --name matrix-poc-dev -p $(deployPort):3000 -e NODE_ENV=$(deployEnv) -e PORT=3000 -e NEXT_PUBLIC_APP_NAME=Matrix -e NEXT_PUBLIC_APP_VERSION=$(Build.BuildNumber) --restart unless-stopped $(imageName):$(Build.BuildNumber)"
+                    $deployCommand = "docker run -d --name matrix-poc-dev -p $(deployPort):3000 -e NODE_ENV=$(deployEnv) -e PORT=3000 -e HOSTNAME=0.0.0.0 -e NEXT_PUBLIC_APP_NAME=Matrix -e NEXT_PUBLIC_APP_VERSION=$(Build.BuildNumber) --restart unless-stopped $(imageName):$(Build.BuildNumber)"
 
                     Write-Host "Executando comando:"
                     Write-Host $deployCommand
