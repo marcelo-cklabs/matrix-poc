@@ -1,143 +1,54 @@
 import { NextResponse } from 'next/server';
-import { query } from '@/lib/database';
+import { dashboardData } from '@/data';
 
 export async function GET() {
   try {
-    // Query para chamados abertos
-    const chamadosAbertos = query(`
-      SELECT COUNT(*) as total
-      FROM chamados 
-      WHERE status = 'aberto'
-    `)[0]?.total || 0;
-
-    // Query para equipamentos não associados (órfãos)
-    const equipamentosOrfaos = query(`
-      SELECT COUNT(*) as total
-      FROM equipamentos e
-      LEFT JOIN equipamento_suite es ON e.id = es.equipamento_id
-      WHERE es.equipamento_id IS NULL
-    `)[0]?.total || 0;
-
-    // Query para total de equipamentos
-    const totalEquipamentos = query(`
-      SELECT COUNT(*) as total
-      FROM equipamentos
-    `)[0]?.total || 0;
-
-    // Calcular taxa de associação
-    const taxaAssociacao = totalEquipamentos > 0 
-      ? Math.round(((totalEquipamentos - equipamentosOrfaos) / totalEquipamentos) * 100)
-      : 0;
-
-    // Query para clientes com mais chamados abertos
-    const clientesComChamados = query(`
-      SELECT 
-        c.nome as cliente,
-        COUNT(ch.id) as quantidade
-      FROM chamados ch
-      JOIN clientes c ON ch.cliente_id = c.id
-      WHERE ch.status = 'aberto'
-      GROUP BY c.id, c.nome
-      ORDER BY quantidade DESC
-      LIMIT 10
-    `);
-
-    // Query para clientes com mais equipamentos não associados
-    const clientesComEquipamentosOrfaos = query(`
-      SELECT 
-        c.nome as cliente,
-        COUNT(e.id) as quantidade
-      FROM equipamentos e
-      JOIN estabelecimentos est ON e.estabelecimento_id = est.id
-      JOIN clientes c ON est.cliente_id = c.id
-      LEFT JOIN equipamento_suite es ON e.id = es.equipamento_id
-      WHERE es.equipamento_id IS NULL
-      GROUP BY c.id, c.nome
-      HAVING quantidade > 0
-      ORDER BY quantidade DESC
-      LIMIT 10
-    `);
-
-    // Gerar atividades recentes simuladas baseadas em dados reais
-    const atividadesRecentes = generateRecentActivities();
-
-    // Montar resposta no formato esperado pelo dashboard
-    const dashboardData = {
+    console.log('📊 Retornando dados do dashboard (dados de teste)...');
+    
+    // Simular delay de API real
+    await new Promise(resolve => setTimeout(resolve, 200));
+    
+    // Formatar dados para o formato esperado pela API
+    const dashboardResponse = {
       metricas: {
-        chamadosAbertos: chamadosAbertos,
-        painelNaoAssociados: equipamentosOrfaos,
-        totalEquipamentos: totalEquipamentos,
-        taxaAssociacao: taxaAssociacao
+        chamadosAbertos: dashboardData.resumo.totalChamadosAbertos,
+        painelNaoAssociados: dashboardData.resumo.totalPaineisNaoAssociados,
+        totalEquipamentos: dashboardData.resumo.totalEquipamentos,
+        taxaAssociacao: dashboardData.resumo.taxaAssociacao
       },
-      chamadosPorCliente: clientesComChamados,
-      painelPorCliente: clientesComEquipamentosOrfaos,
-      atividadesRecentes: atividadesRecentes,
-      // Manter compatibilidade com estrutura anterior
-      totalEquipamentos: totalEquipamentos,
-      taxaAssociacao: taxaAssociacao
+      chamadosPorCliente: dashboardData.graficos.chamadosPorCliente.map(item => ({
+        cliente: item.nome,
+        quantidade: item.total
+      })),
+      painelPorCliente: dashboardData.graficos.paineisNaoAssociadosPorCliente.map(item => ({
+        cliente: item.nome,
+        quantidade: item.total
+      })),
+      atividadesRecentes: dashboardData.atividades.map(atividade => ({
+        id: atividade.id,
+        tipo: atividade.tipo,
+        titulo: atividade.descricao,
+        cliente: atividade.clienteNome || 'Sistema',
+        timestamp: atividade.timestamp
+      }))
     };
-
-    console.log('Dashboard data carregado do SQLite:', {
-      chamadosAbertos,
-      equipamentosOrfaos,
-      totalEquipamentos,
-      taxaAssociacao,
-      clientesComChamados: clientesComChamados.length,
-      clientesComEquipamentosOrfaos: clientesComEquipamentosOrfaos.length
+    
+    console.log('✅ Dashboard data carregado dos dados de teste:', {
+      chamadosAbertos: dashboardResponse.metricas.chamadosAbertos,
+      painelNaoAssociados: dashboardResponse.metricas.painelNaoAssociados,
+      totalEquipamentos: dashboardResponse.metricas.totalEquipamentos,
+      taxaAssociacao: dashboardResponse.metricas.taxaAssociacao
     });
-
-    return NextResponse.json(dashboardData);
+    
+    return NextResponse.json(dashboardResponse);
   } catch (error) {
-    console.error('Erro ao carregar dados do dashboard do SQLite:', error);
+    console.error('Erro no dashboard (dados de teste):', error);
     return NextResponse.json(
       { 
-        error: 'Erro ao carregar dados do dashboard',
+        error: 'Erro interno do servidor',
         details: error instanceof Error ? error.message : 'Erro desconhecido'
       },
       { status: 500 }
     );
   }
-}
-
-// Função para gerar atividades recentes simuladas
-function generateRecentActivities() {
-  const now = new Date();
-  
-  return [
-    {
-      id: 1,
-      tipo: 'chamado',
-      titulo: 'Novo chamado aberto - Problema na TV',
-      cliente: 'Cliente do Sistema',
-      timestamp: new Date(now.getTime() - 1000 * 60 * 30).toISOString() // 30 min atrás
-    },
-    {
-      id: 2,
-      tipo: 'equipamento',
-      titulo: 'Equipamento associado à suíte',
-      cliente: 'Estabelecimento',
-      timestamp: new Date(now.getTime() - 1000 * 60 * 60 * 2).toISOString() // 2h atrás
-    },
-    {
-      id: 3,
-      tipo: 'sistema',
-      titulo: 'Dados migrados para SQLite',
-      cliente: 'Sistema Matrix',
-      timestamp: new Date(now.getTime() - 1000 * 60 * 60 * 6).toISOString() // 6h atrás
-    },
-    {
-      id: 4,
-      tipo: 'manutencao',
-      titulo: 'Database otimizada',
-      cliente: 'Sistema',
-      timestamp: new Date(now.getTime() - 1000 * 60 * 60 * 24).toISOString() // 1 dia atrás
-    },
-    {
-      id: 5,
-      tipo: 'equipamento',
-      titulo: 'Novos equipamentos cadastrados',
-      cliente: 'Múltiplos Clientes',
-      timestamp: new Date(now.getTime() - 1000 * 60 * 60 * 48).toISOString() // 2 dias atrás
-    }
-  ];
 }

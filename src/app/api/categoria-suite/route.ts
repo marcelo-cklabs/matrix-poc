@@ -1,31 +1,31 @@
 import { NextResponse } from 'next/server';
-import { query } from '@/lib/database';
+import { categoriasSuite } from '@/data/mock-data';
 
 export async function GET() {
   try {
-    // Query para buscar categorias de suíte
-    const categorias = query(`
-      SELECT 
-        cs.id,
-        cs.cadastro_padrao as cadastroPadrao,
-        cs.descricao,
-        cs.estabelecimento_id as estabelecimentoId,
-        cs.data_criacao as dataCriacao,
-        cs.ultima_alteracao as ultimaAlteracao,
-        cs.criado_por as criadoPor,
-        cs.alterado_por as alteradoPor,
-        est.nome as estabelecimentoNome,
-        c.nome as clienteNome
-      FROM categoria_suite cs
-      LEFT JOIN estabelecimentos est ON cs.estabelecimento_id = est.id
-      LEFT JOIN clientes c ON est.cliente_id = c.id
-      ORDER BY cs.descricao
-    `);
+    console.log('📊 Retornando dados mockados de categorias de suíte...');
+    
+    // Simular delay de API real
+    await new Promise(resolve => setTimeout(resolve, 150));
+    
+    // Formatar dados para o formato esperado
+    const categoriasFormatadas = categoriasSuite.map(categoria => ({
+      id: categoria.id,
+      cadastroPadrao: categoria.nome === 'Standard', // Assumir Standard como padrão
+      descricao: categoria.nome,
+      estabelecimentoId: null, // Categorias globais por enquanto
+      dataCriacao: '2024-01-01T00:00:00.000Z',
+      ultimaAlteracao: '2024-01-01T00:00:00.000Z',
+      criadoPor: 'Sistema',
+      alteradoPor: 'Sistema',
+      estabelecimentoNome: null,
+      clienteNome: null
+    }));
 
-    console.log('Categorias de suíte carregadas do SQLite:', categorias.length);
-    return NextResponse.json(categorias);
+    console.log('✅ Categorias de suíte carregadas dos dados de teste:', categoriasFormatadas.length);
+    return NextResponse.json(categoriasFormatadas);
   } catch (error) {
-    console.error('Erro ao carregar categorias de suíte do SQLite:', error);
+    console.error('Erro ao carregar categorias de suíte dos dados de teste:', error);
     return NextResponse.json(
       { 
         error: 'Erro ao carregar dados de categorias de suíte',

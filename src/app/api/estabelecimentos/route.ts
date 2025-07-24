@@ -1,55 +1,36 @@
 import { NextResponse } from 'next/server';
-import { query } from '@/lib/database';
+import { clientes } from '@/data/clientes';
 
 export async function GET() {
   try {
-    // Query direta para buscar estabelecimentos com dados do cliente
-    const estabelecimentos = query(`
-      SELECT 
-        e.id,
-        e.cliente_id as clienteId,
-        e.nome,
-        e.telefone,
-        e.endereco,
-        e.ativo,
-        e.full_name as fullName,
-        e.service_token as serviceToken,
-        c.id as 'cliente.id',
-        c.nome as 'cliente.nome',
-        c.descricao as 'cliente.descricao',
-        c.telefone as 'cliente.telefone',
-        c.endereco as 'cliente.endereco',
-        c.identificacao as 'cliente.identificacao'
-      FROM estabelecimentos e
-      JOIN clientes c ON e.cliente_id = c.id
-      WHERE e.ativo = 1
-      ORDER BY c.nome, e.nome
-    `);
-
-    // Transformar os dados para o formato esperado
-    const estabelecimentosFormatados = estabelecimentos.map((est: any) => ({
-      id: est.id,
-      clienteId: est.clienteId,
-      nome: est.nome,
-      telefone: est.telefone,
-      endereco: est.endereco,
-      ativo: est.ativo === 1,
-      fullName: est.fullName,
-      serviceToken: est.serviceToken,
+    console.log('📊 Retornando dados mockados de estabelecimentos...');
+    
+    // Simular delay de API real
+    await new Promise(resolve => setTimeout(resolve, 150));
+    
+    // Como não temos mais unidades, vamos mapear clientes como estabelecimentos
+    const estabelecimentos = clientes.map(cliente => ({
+      id: cliente.id,
+      clienteId: cliente.id,
+      nome: cliente.nome,
+      telefone: cliente.telefone,
+      endereco: `Cliente ${cliente.nome}`,
+      ativo: cliente.ativo,
+      fullName: cliente.nome,
+      serviceToken: `token_${cliente.id}`,
       cliente: {
-        id: est['cliente.id'],
-        nome: est['cliente.nome'],
-        descricao: est['cliente.descricao'],
-        telefone: est['cliente.telefone'],
-        endereco: est['cliente.endereco'],
-        identificacao: est['cliente.identificacao']
+        id: cliente.id,
+        nome: cliente.nome,
+        telefone: cliente.telefone,
+        cnpj: cliente.cnpj,
+        email: cliente.email
       }
     }));
 
-    console.log('Estabelecimentos carregados do SQLite:', estabelecimentosFormatados.length);
-    return NextResponse.json(estabelecimentosFormatados);
+    console.log('✅ Estabelecimentos carregados dos dados de teste:', estabelecimentos.length);
+    return NextResponse.json(estabelecimentos);
   } catch (error) {
-    console.error('Erro ao carregar estabelecimentos do SQLite:', error);
+    console.error('Erro ao carregar estabelecimentos dos dados de teste:', error);
     return NextResponse.json(
       { 
         error: 'Erro ao carregar dados de estabelecimentos',

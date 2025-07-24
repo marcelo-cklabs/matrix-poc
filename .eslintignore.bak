@@ -1,0 +1,7 @@
+# ESLint ignore file
+.next/
+*.next/
+node_modules/
+build/
+dist/
+src/matrix/

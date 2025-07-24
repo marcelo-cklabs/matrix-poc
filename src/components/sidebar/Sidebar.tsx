@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { cn } from '../../lib/utils'
+import { useAuth, PerfilUsuario } from '../auth/auth-system'
 import { 
   LayoutDashboard, 
   Users, 
@@ -14,7 +15,14 @@ import {
   ChevronDown,
   ChevronRight,
   Menu,
-  X
+  X,
+  Building2,
+  Plus,
+  List,
+  AlertTriangle,
+  Clock,
+  Bed,
+  Tag
 } from 'lucide-react'
 
 interface MenuItem {
@@ -23,6 +31,9 @@ interface MenuItem {
   href?: string
   children?: MenuItem[]
   expanded?: boolean
+  requiresAuth?: boolean
+  requiresRole?: 'gerente_suporte' | 'tecnico_suporte'
+  badge?: string
 }
 
 const menuItems: MenuItem[] = [
@@ -33,20 +44,27 @@ const menuItems: MenuItem[] = [
   },
   {
     icon: Users,
+    label: 'Grupos Empresariais',
+    href: '/grupos-empresariais',
+    requiresRole: 'gerente_suporte'
+  },
+  {
+    icon: Building2,
     label: 'Clientes',
     children: [
-      { icon: Users, label: 'Lista de Clientes', href: '/clientes' },
-      { icon: Users, label: 'Cadastrar Cliente', href: '/clientes/novo' },
-      { icon: Users, label: 'Gerenciar Unidades/Suítes', href: '/clientes/unidades' }
+      { icon: List, label: 'Lista de Clientes', href: '/clientes' },
+      { icon: Plus, label: 'Cadastrar Cliente', href: '/clientes/novo', requiresRole: 'gerente_suporte' },
+      { icon: Bed, label: 'Gerenciar Suítes', href: '/clientes/suites' },
+      { icon: Tag, label: 'Categorias de Suíte', href: '/clientes/categorias-suite' }
     ]
   },
   {
     icon: Monitor,
     label: 'Equipamentos',
     children: [
-      { icon: Monitor, label: 'Lista de Equipamentos', href: '/equipamentos' },
-      { icon: Monitor, label: 'Cadastrar Equipamento', href: '/equipamentos/novo' },
-      { icon: Monitor, label: 'Equipamentos Não Associados', href: '/equipamentos/nao-associados' }
+      { icon: List, label: 'Lista de Equipamentos', href: '/equipamentos' },
+      { icon: Plus, label: 'Cadastrar Equipamento', href: '/equipamentos/novo' },
+      { icon: AlertTriangle, label: 'Não Associados', href: '/equipamentos/nao-associados' }
     ]
   },
   {
@@ -54,14 +72,19 @@ const menuItems: MenuItem[] = [
     label: 'Associações',
     children: [
       { icon: LinkIcon, label: 'Associar Equipamentos', href: '/associacoes' },
-      { icon: LinkIcon, label: 'Relatório de Associações', href: '/associacoes/relatorio' },
-      { icon: LinkIcon, label: 'Equipamentos Órfãos', href: '/associacoes/orfaos' }
+      { icon: BarChart3, label: 'Relatório de Associações', href: '/associacoes/relatorio' },
+      { icon: AlertTriangle, label: 'Equipamentos Órfãos', href: '/associacoes/orfaos' }
     ]
   },
   {
     icon: Phone,
     label: 'Chamados',
-    href: '/chamados'
+    children: [
+      { icon: List, label: 'Todos os Chamados', href: '/chamados' },
+      { icon: Plus, label: 'Novo Chamado', href: '/chamados/novo' },
+      { icon: AlertTriangle, label: 'Chamados Abertos', href: '/chamados?status=aberto', badge: '8' },
+      { icon: Clock, label: 'Em Andamento', href: '/chamados?status=em_andamento', badge: '5' }
+    ]
   },
   {
     icon: BarChart3,
@@ -77,7 +100,11 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
   const pathname = usePathname()
-  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({})
+  const { usuario, isGerente, isTecnico } = useAuth()
+  const [expandedItems, setExpandedItems] = useState<Record<string, boolean>>({
+    // Expandir chamados por padrão se estiver na página de chamados
+    'Chamados': pathname.startsWith('/chamados')
+  })
 
   const toggleExpanded = (label: string) => {
     setExpandedItems(prev => ({
@@ -88,15 +115,35 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
 
   const isActive = (href?: string) => {
     if (!href) return false
-    return pathname === href || (href !== '/' && pathname.startsWith(href))
+    // Remover query params para comparação
+    const cleanHref = href.split('?')[0]
+    const cleanPathname = pathname.split('?')[0]
+    return cleanPathname === cleanHref || (cleanHref !== '/' && cleanPathname.startsWith(cleanHref))
+  }
+
+  // Verificar se o usuário tem permissão para ver o item
+  const hasPermission = (item: MenuItem): boolean => {
+    if (!item.requiresAuth && !item.requiresRole) return true
+    if (!usuario) return false
+    
+    if (item.requiresRole === 'gerente_suporte') return isGerente
+    if (item.requiresRole === 'tecnico_suporte') return isTecnico
+    
+    return true
   }
 
   const renderMenuItem = (item: MenuItem, level = 0) => {
+    if (!hasPermission(item)) return null
+    
     const hasChildren = item.children && item.children.length > 0
     const isExpanded = expandedItems[item.label]
     const isItemActive = isActive(item.href)
 
     if (hasChildren) {
+      // Filtrar filhos com permissão
+      const visibleChildren = item.children?.filter(hasPermission) || []
+      if (visibleChildren.length === 0) return null
+
       return (
         <div key={item.label}>
           <button
@@ -107,22 +154,27 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
               level > 0 && "ml-6"
             )}
           >
-            <item.icon className="h-4 w-4" />
+            <item.icon className="h-4 w-4 flex-shrink-0" />
             {!collapsed && (
               <>
                 <span className="flex-1 text-left">{item.label}</span>
+                {item.badge && (
+                  <span className="bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
+                    {item.badge}
+                  </span>
+                )}
                 {isExpanded ? (
-                  <ChevronDown className="h-4 w-4" />
+                  <ChevronDown className="h-4 w-4 flex-shrink-0" />
                 ) : (
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="h-4 w-4 flex-shrink-0" />
                 )}
               </>
             )}
           </button>
           
-          {!collapsed && isExpanded && item.children && (
+          {!collapsed && isExpanded && (
             <div className="mt-1 space-y-1">
-              {item.children.map(child => renderMenuItem(child, level + 1))}
+              {visibleChildren.map(child => renderMenuItem(child, level + 1))}
             </div>
           )}
         </div>
@@ -141,8 +193,17 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
             : "text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent"
         )}
       >
-        <item.icon className="h-4 w-4" />
-        {!collapsed && <span>{item.label}</span>}
+        <item.icon className="h-4 w-4 flex-shrink-0" />
+        {!collapsed && (
+          <div className="flex items-center justify-between w-full">
+            <span>{item.label}</span>
+            {item.badge && (
+              <span className="bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
+                {item.badge}
+              </span>
+            )}
+          </div>
+        )}
       </Link>
     )
   }
@@ -171,8 +232,15 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
         </button>
       </div>
 
+      {/* Perfil do usuário (compacto) */}
+      {!collapsed && usuario && (
+        <div className="px-4 pb-2">
+          <PerfilUsuario compacto />
+        </div>
+      )}
+
       {/* Navigation */}
-      <nav className="flex-1 px-4 pb-4">
+      <nav className="flex-1 px-4 pb-4 overflow-y-auto">
         <div className="space-y-1">
           {menuItems.map(item => renderMenuItem(item))}
         </div>
@@ -182,7 +250,7 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
       {!collapsed && (
         <div className="p-4 border-t border-sidebar-border">
           <div className="text-xs text-sidebar-foreground/50 text-center">
-            Matrix v1.0.0
+            Matrix v2.0.0 - Sprint 4
           </div>
         </div>
       )}

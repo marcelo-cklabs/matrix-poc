@@ -1,47 +1,36 @@
 import { NextResponse } from 'next/server';
-import { query } from '@/lib/database';
+import { chamados } from '@/data/chamados';
 
 export async function GET() {
   try {
-    // Query para buscar chamados
-    const chamados = query(`
-      SELECT 
-        ch.id,
-        ch.cliente_id as clienteId,
-        ch.estabelecimento_id as estabelecimentoId,
-        ch.suite_id as suiteId,
-        ch.titulo,
-        ch.descricao,
-        ch.status,
-        ch.prioridade,
-        ch.data_abertura as dataAbertura,
-        ch.data_fechamento as dataFechamento,
-        c.nome as clienteNome,
-        e.nome as estabelecimentoNome
-      FROM chamados ch
-      JOIN clientes c ON ch.cliente_id = c.id
-      JOIN estabelecimentos e ON ch.estabelecimento_id = e.id
-      ORDER BY ch.data_abertura DESC
-    `);
-
-    // Formatar chamados
-    const chamadosFormatados = chamados.map((ch: any) => ({
-      id: ch.id.toString(),
-      clienteId: ch.clienteId.toString(),
-      unidadeId: ch.estabelecimentoId.toString(),
-      suiteId: ch.suiteId ? ch.suiteId.toString() : undefined,
-      titulo: ch.titulo,
-      descricao: ch.descricao,
-      status: ch.status,
-      prioridade: ch.prioridade,
-      dataAbertura: ch.dataAbertura,
-      dataFechamento: ch.dataFechamento
+    console.log('📊 Retornando dados mockados de chamados...');
+    
+    // Simular delay de API real
+    await new Promise(resolve => setTimeout(resolve, 150));
+    
+    // Formatar dados para o formato esperado
+    const chamadosFormatados = chamados.map(chamado => ({
+      id: chamado.id,
+      clienteId: chamado.clienteId,
+      suiteId: chamado.suiteId,
+      titulo: chamado.titulo,
+      descricao: chamado.descricao,
+      status: chamado.status,
+      prioridade: chamado.prioridade,
+      categoria: chamado.categoria,
+      nomeContato: chamado.nomeContato,
+      telefoneContato: chamado.telefoneContato,
+      emailContato: chamado.emailContato,
+      dataAbertura: chamado.dataAbertura,
+      dataFechamento: chamado.dataFechamento,
+      abertoPor: chamado.abertoPor,
+      atribuidoPara: chamado.atribuidoPara
     }));
 
-    console.log('Chamados carregados do SQLite:', chamadosFormatados.length);
+    console.log('✅ Chamados carregados dos dados de teste:', chamadosFormatados.length);
     return NextResponse.json(chamadosFormatados);
   } catch (error) {
-    console.error('Erro ao carregar chamados do SQLite:', error);
+    console.error('Erro ao carregar chamados dos dados de teste:', error);
     return NextResponse.json(
       { 
         error: 'Erro ao carregar dados de chamados',
