@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { equipamentos } from '@/data/mock-data';
+import { equipamentos } from '@/data';
 
 export async function GET() {
   try {
@@ -12,16 +12,22 @@ export async function GET() {
     const equipamentosFormatados = equipamentos.map(equipamento => ({
       id: equipamento.id,
       codigo: equipamento.codigo,
-      tipoEquipamento: equipamento.tipoEquipamento,
-      modelo: equipamento.modelo,
-      firmware: equipamento.firmware,
       macAddress: equipamento.macAddress,
+      tcpIp: equipamento.tcpIp,
+      clienteId: equipamento.clienteId,
+      suiteId: equipamento.suiteId,
+      tipoEquipamentoId: equipamento.tipoEquipamentoId,
+      modeloId: equipamento.modeloId,
+      firmwareId: equipamento.firmwareId,
       funcoes: equipamento.funcoes,
       tvTe: equipamento.tvTe,
       canaisTv: equipamento.canaisTv,
       nomes: equipamento.nomes,
       cenario: equipamento.cenario,
-      suiteId: equipamento.suiteId
+      defeito: equipamento.defeito,
+      livre: equipamento.livre,
+      createdAt: equipamento.createdAt,
+      updatedAt: equipamento.updatedAt
     }));
 
     console.log('✅ Equipamentos carregados dos dados de teste:', equipamentosFormatados.length);

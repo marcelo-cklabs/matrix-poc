@@ -137,7 +137,7 @@ function ClienteDetailsContent() {
               <div>
                 <h3 className="font-medium">Cliente não encontrado</h3>
                 <p className="text-sm text-muted-foreground mt-1">
-                  O cliente com ID "{clienteId}" não existe no sistema.
+                  O cliente com ID &ldquo;{clienteId}&rdquo; não existe no sistema.
                 </p>
               </div>
             </div>

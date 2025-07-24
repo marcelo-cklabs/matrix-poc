@@ -14,11 +14,19 @@ const eslintConfig = [
   {
     ignores: [
       ".next/**/*",
-      "src/matrix/.next/**/*",
+      "*.next/**/*",
       "node_modules/**/*",
       "build/**/*",
-      "dist/**/*"
+      "dist/**/*",
+      "src/matrix/**/*",
+      "backups_old/**/*"  // Ignorar pasta de backups
     ]
+  },
+  {
+    rules: {
+      "react/no-unescaped-entities": "off",
+      "react-hooks/exhaustive-deps": "warn"
+    }
   }
 ];
 

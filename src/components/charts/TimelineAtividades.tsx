@@ -11,7 +11,6 @@ import {
   User, 
   Building2,
   Monitor,
-  ArrowRight,
   Filter,
   RefreshCw
 } from 'lucide-react'
@@ -207,13 +206,6 @@ export function TimelineAtividades({ atividades, loading = false, onRefresh }: T
                           <Badge variant="outline" className="text-xs">
                             <Building2 className="h-3 w-3 mr-1" />
                             {activity.clienteNome}
-                          </Badge>
-                        )}
-                        
-                        {activity.unidadeClienteNome && activity.clienteNome !== activity.unidadeClienteNome && (
-                          <Badge variant="outline" className="text-xs">
-                            <ArrowRight className="h-3 w-3 mr-1" />
-                            {activity.unidadeClienteNome}
                           </Badge>
                         )}
                         

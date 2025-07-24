@@ -8,27 +8,24 @@ export async function GET() {
     // Simular delay de API real
     await new Promise(resolve => setTimeout(resolve, 150));
     
-    // Extrair estabelecimentos dos dados de clientes
-    const estabelecimentos = clientes.flatMap(cliente => 
-      cliente.unidades.map(unidade => ({
-        id: unidade.id,
-        clienteId: cliente.id,
-        nome: unidade.nome,
-        telefone: unidade.telefone || cliente.telefone,
-        endereco: `${unidade.endereco.rua}, ${unidade.endereco.numero} - ${unidade.endereco.bairro}, ${unidade.endereco.cidade}/${unidade.endereco.estado}`,
-        ativo: true,
-        fullName: `${cliente.nome} - ${unidade.nome}`,
-        serviceToken: `token_${unidade.id}`,
-        cliente: {
-          id: cliente.id,
-          nome: cliente.nome,
-          descricao: cliente.descricao || `Cliente ${cliente.nome}`,
-          telefone: cliente.telefone,
-          endereco: cliente.endereco,
-          identificacao: cliente.cnpj
-        }
-      }))
-    );
+    // Como não temos mais unidades, vamos mapear clientes como estabelecimentos
+    const estabelecimentos = clientes.map(cliente => ({
+      id: cliente.id,
+      clienteId: cliente.id,
+      nome: cliente.nome,
+      telefone: cliente.telefone,
+      endereco: `Cliente ${cliente.nome}`,
+      ativo: cliente.ativo,
+      fullName: cliente.nome,
+      serviceToken: `token_${cliente.id}`,
+      cliente: {
+        id: cliente.id,
+        nome: cliente.nome,
+        telefone: cliente.telefone,
+        cnpj: cliente.cnpj,
+        email: cliente.email
+      }
+    }));
 
     console.log('✅ Estabelecimentos carregados dos dados de teste:', estabelecimentos.length);
     return NextResponse.json(estabelecimentos);

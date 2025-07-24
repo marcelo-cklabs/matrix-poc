@@ -118,7 +118,7 @@ export function EnderecoForm({
       const novoEndereco = {
         ...enderecoLocal,
         ...mockRetorno,
-        cep: formatarCep(cep)
+        codigoPostal: formatarCep(cep)
       }
 
       setEnderecoLocal(novoEndereco)
@@ -145,7 +145,7 @@ export function EnderecoForm({
     onEnderecoChange?.(novoEndereco)
 
     // Validar se endereço está completo
-    const camposObrigatorios = ['logradouro', 'numero', 'bairro', 'cep', 'cidadeId']
+    const camposObrigatorios = ['logradouro', 'numero', 'bairro', 'codigoPostal', 'cidadeId']
     const enderecoCompleto = camposObrigatorios.every(c => novoEndereco[c as keyof Endereco])
     onValidacaoChange?.(enderecoCompleto)
   }
@@ -153,7 +153,7 @@ export function EnderecoForm({
   // Manipular mudança de CEP
   const handleCepChange = (valor: string) => {
     const cepFormatado = formatarCep(valor)
-    atualizarCampo('cep', cepFormatado)
+    atualizarCampo('codigoPostal', cepFormatado)
     
     if (validarCep(valor)) {
       buscarEnderecoPorCep(valor)
@@ -221,13 +221,13 @@ export function EnderecoForm({
               <Input
                 id="cep"
                 placeholder="00000-000"
-                value={enderecoLocal.cep || ''}
+                value={enderecoLocal.codigoPostal || ''}
                 onChange={(e) => handleCepChange(e.target.value)}
                 maxLength={9}
-                className={errors.cep ? 'border-red-500' : ''}
+                className={errors.codigoPostal ? 'border-red-500' : ''}
               />
-              {errors.cep && (
-                <p className="text-sm text-red-500">{errors.cep}</p>
+              {errors.codigoPostal && (
+                <p className="text-sm text-red-500">{errors.codigoPostal}</p>
               )}
             </div>
 
@@ -381,20 +381,20 @@ export function EnderecoForm({
                   </>
                 )}
                 <br />
-                CEP: {enderecoLocal.cep || 'Não informado'}
+                CEP: {enderecoLocal.codigoPostal || 'Não informado'}
               </div>
             </div>
           )}
 
           {/* Botão para buscar CEP manualmente */}
-          {buscarCepAutomatico && enderecoLocal.cep && !buscandoCep && (
+          {buscarCepAutomatico && enderecoLocal.codigoPostal && !buscandoCep && (
             <div className="flex justify-end">
               <Button 
                 type="button" 
                 variant="outline" 
                 size="sm"
-                onClick={() => buscarEnderecoPorCep(enderecoLocal.cep!)}
-                disabled={!validarCep(enderecoLocal.cep)}
+                onClick={() => buscarEnderecoPorCep(enderecoLocal.codigoPostal!)}
+                disabled={!validarCep(enderecoLocal.codigoPostal)}
               >
                 <Search className="h-4 w-4 mr-2" />
                 Buscar Endereço por CEP
@@ -428,10 +428,10 @@ export function useEnderecoForm() {
       novosErrors.bairro = 'Bairro é obrigatório'
     }
 
-    if (!enderecoData.cep?.trim()) {
-      novosErrors.cep = 'CEP é obrigatório'
-    } else if (!/^\d{5}-?\d{3}$/.test(enderecoData.cep)) {
-      novosErrors.cep = 'CEP deve ter formato 00000-000'
+    if (!enderecoData.codigoPostal?.trim()) {
+      novosErrors.codigoPostal = 'CEP é obrigatório'
+    } else if (!/^\d{5}-?\d{3}$/.test(enderecoData.codigoPostal)) {
+      novosErrors.codigoPostal = 'CEP deve ter formato 00000-000'
     }
 
     if (!enderecoData.cidadeId) {

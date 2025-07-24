@@ -12,10 +12,14 @@ export async function GET() {
     const clientesFormatados = clientes.map(cliente => ({
       id: cliente.id,
       nome: cliente.nome,
-      identificacao: cliente.cnpj,
+      cnpj: cliente.cnpj,
       telefone: cliente.telefone,
-      endereco: cliente.endereco,
-      descricao: cliente.descricao || `Cliente ${cliente.nome}`
+      email: cliente.email,
+      enderecoId: cliente.enderecoId,
+      grupoEmpresarialId: cliente.grupoEmpresarialId,
+      ativo: cliente.ativo,
+      createdAt: cliente.createdAt,
+      updatedAt: cliente.updatedAt
     }));
 
     console.log('✅ Clientes carregados dos dados de teste:', clientesFormatados.length);

@@ -205,8 +205,8 @@ export const chamados: Chamado[] = [
       'Otimização banco dados Automo'
     ][i % 8],
     descricao: 'Chamado de manutenção preventiva e correções realizadas com sucesso.',
-    categoria: i % 2 === 0 ? 'hardware' : 'software',
-    prioridade: ['baixa', 'media'][i % 2],
+    categoria: (i % 2 === 0 ? 'hardware' : 'software') as 'hardware' | 'software',
+    prioridade: (['baixa', 'media'][i % 2]) as 'baixa' | 'media',
     nomeContato: [
       'Roberto Getan', 'Marcia Sousa', 'Carlos Aparecida', 'José Canedo',
       'Anderson Coliseum', 'Lucia Premium', 'Patricia Passion', 'Fernando Executivo'

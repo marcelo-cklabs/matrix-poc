@@ -83,6 +83,9 @@ out
 # Matrix old folder (se existir)
 src/matrix/
 
+# Backups antigos
+backups_old/
+
 # Nuxt.js build / generate output
 .nuxt
 dist

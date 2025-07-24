@@ -178,7 +178,7 @@ export function HistoricoChamadoComponent({
                 {/* Observações (se houver) */}
                 {item.observacoes && (
                   <p className="text-sm text-muted-foreground bg-muted/50 p-2 rounded">
-                    "{item.observacoes}"
+                    &ldquo;{item.observacoes}&rdquo;
                   </p>
                 )}
                 

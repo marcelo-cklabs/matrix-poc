@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { suites } from '@/data/mock-data';
+import { suites } from '@/data';
 
 export async function GET() {
   try {
@@ -11,16 +11,13 @@ export async function GET() {
     // Formatar dados para o formato esperado
     const suitesFormatadas = suites.map(suite => ({
       id: suite.id,
-      estabelecimentoId: suite.unidadeId, // Mapeamento de unidadeId para estabelecimentoId
+      clienteId: suite.clienteId,
+      categoriaSuiteId: suite.categoriaSuiteId,
       numero: suite.numero,
-      ativo: true,
-      categoriaId: suite.tipoSuite.id,
-      categoria: {
-        id: suite.tipoSuite.id,
-        nome: suite.tipoSuite.nome,
-        descricao: suite.tipoSuite.descricao,
-        cadastroPadrao: suite.tipoSuite.nome === 'Standard' // Assumir Standard como padrão
-      }
+      descricao: suite.descricao,
+      ativo: suite.ativo,
+      createdAt: suite.createdAt,
+      updatedAt: suite.updatedAt
     }));
 
     console.log('✅ Suítes carregadas dos dados de teste:', suitesFormatadas.length);

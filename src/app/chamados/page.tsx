@@ -56,15 +56,15 @@ function ChamadosContent() {
   const [ordenacao, setOrdenacao] = useState<'recente' | 'antigo' | 'prioridade'>('recente')
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list')
 
-  // Status disponíveis para o kanban
-  const statusKanban = [
+  // Status disponíveis para o kanban (memoizado para evitar recriação)
+  const statusKanban = useMemo(() => [
     { key: 'aberto', label: 'Aberto', color: 'border-red-300 bg-red-100 dark:border-red-700 dark:bg-red-950' },
     { key: 'atribuido', label: 'Atribuído', color: 'border-blue-300 bg-blue-100 dark:border-blue-700 dark:bg-blue-950' },
     { key: 'em_andamento', label: 'Em Andamento', color: 'border-yellow-300 bg-yellow-100 dark:border-yellow-700 dark:bg-yellow-950' },
     { key: 'aguardando_cliente', label: 'Aguardando Cliente', color: 'border-orange-300 bg-orange-100 dark:border-orange-700 dark:bg-orange-950' },
     { key: 'resolvido', label: 'Resolvido', color: 'border-green-300 bg-green-100 dark:border-green-700 dark:bg-green-950' },
     { key: 'fechado', label: 'Fechado', color: 'border-slate-300 bg-slate-100 dark:border-slate-600 dark:bg-slate-800' }
-  ]
+  ], [])
 
   // Componente Card do Chamado para Kanban
   const ChamadoKanbanCard = ({ chamado }: { chamado: Chamado }) => {
@@ -143,8 +143,8 @@ function ChamadosContent() {
     )
   }
 
-  // Função para atualizar URL com filtros
-  const updateUrlWithFilters = (filters: {
+  // Função para atualizar URL com filtros usando useCallback
+  const updateUrlWithFilters = useCallback((filters: {
     status?: string
     prioridade?: string
     categoria?: string
@@ -172,7 +172,7 @@ function ChamadosContent() {
     const queryString = params.toString()
     const newUrl = queryString ? `${pathname}?${queryString}` : pathname
     router.push(newUrl, { scroll: false })
-  }
+  }, [pathname, router])
 
   // Inicializar filtros com parâmetros da URL
   useEffect(() => {
@@ -205,7 +205,7 @@ function ChamadosContent() {
         setSearchTerm(cliente.nome)
       }
     }
-  }, [searchParams])
+  }, [searchParams, updateUrlWithFilters])
 
   // Filtrar chamados baseado nos critérios e permissões
   const chamadosFiltrados = useMemo(() => {
@@ -266,7 +266,7 @@ function ChamadosContent() {
     })
     
     return grupos
-  }, [chamadosFiltrados])
+  }, [chamadosFiltrados, statusKanban])
 
   // Função para obter nome do cliente
   const getNomeCliente = (clienteId: string): string => {
@@ -398,7 +398,7 @@ function ChamadosContent() {
     }, 500)
     
     return () => clearTimeout(timeoutId)
-  }, [searchTerm, statusFiltro, prioridadeFiltro, categoriaFiltro, responsavelFiltro])
+  }, [searchTerm, statusFiltro, prioridadeFiltro, categoriaFiltro, responsavelFiltro, searchParams, updateUrlWithFilters])
 
   // Função simplificada para busca
   const handleSearchChange = (value: string) => {

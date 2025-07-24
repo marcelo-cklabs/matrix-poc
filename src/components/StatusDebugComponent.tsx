@@ -1,53 +1,33 @@
 'use client'
 
-import { useRealData } from '@/hooks/useRealData'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { 
   Database,
   CheckCircle,
-  XCircle,
-  Loader2,
   Building2,
   Users,
   MapPin,
   Clock
 } from 'lucide-react'
+import { clientes } from '@/data'
 
 export function StatusDebugComponent() {
-  const { clientes, loading, error } = useRealData()
-
-  // Calcular estatísticas
-  const totalUnidades = clientes.reduce((total, cliente) => total + cliente.unidades.length, 0)
-  const cidadesUnicas = new Set(clientes.flatMap(c => c.unidades.map(u => u.endereco.cidade))).size
-
-  const getStatusIcon = () => {
-    if (loading) return <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
-    if (error) return <XCircle className="h-4 w-4 text-red-500" />
-    return <CheckCircle className="h-4 w-4 text-green-500" />
-  }
-
-  const getStatusText = () => {
-    if (loading) return 'Carregando...'
-    if (error) return 'Erro (usando fallback)'
-    return 'Dados carregados'
-  }
-
-  const getStatusVariant = () => {
-    if (loading) return 'secondary'
-    if (error) return 'destructive'
-    return 'default'
-  }
+  // Calcular estatísticas com a nova estrutura Cliente → Suite
+  const totalSuites = clientes.reduce((total, cliente) => total + cliente.suites.length, 0)
+  
+  // Para calcular cidades únicas, vamos contar clientes únicos (cada cliente tem um endereço/cidade)
+  const cidadesUnicas = new Set(clientes.map(c => c.enderecoId)).size
 
   return (
     <Card className="border-dashed border-2 opacity-75 hover:opacity-100 transition-opacity">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm font-medium flex items-center gap-2">
           <Database className="h-4 w-4" />
-          Status dos Dados - Fase 2
-          <Badge variant={getStatusVariant()} className="ml-auto">
-            {getStatusIcon()}
-            {getStatusText()}
+          Status dos Dados - POC (Dados de Teste)
+          <Badge variant="default" className="ml-auto">
+            <CheckCircle className="h-4 w-4 text-green-500" />
+            Dados mockados carregados
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -61,14 +41,14 @@ export function StatusDebugComponent() {
           
           <div className="flex items-center gap-2">
             <Building2 className="h-3 w-3 text-green-500" />
-            <span className="font-medium">{totalUnidades}</span>
-            <span className="text-muted-foreground text-xs">unidades</span>
+            <span className="font-medium">{totalSuites}</span>
+            <span className="text-muted-foreground text-xs">suítes</span>
           </div>
           
           <div className="flex items-center gap-2">
             <MapPin className="h-3 w-3 text-orange-500" />
             <span className="font-medium">{cidadesUnicas}</span>
-            <span className="text-muted-foreground text-xs">cidades</span>
+            <span className="text-muted-foreground text-xs">endereços</span>
           </div>
           
           <div className="flex items-center gap-2">
@@ -78,17 +58,16 @@ export function StatusDebugComponent() {
           </div>
         </div>
 
-        {error && (
-          <div className="text-xs text-muted-foreground bg-destructive/10 p-2 rounded">
-            <strong>Erro:</strong> {error}
-            <br />
-            <em>Sistema usando dados de fallback para demonstração.</em>
-          </div>
-        )}
-
         <div className="text-xs text-muted-foreground flex items-center gap-1">
           <Clock className="h-3 w-3" />
-          Última atualização: {new Date().toLocaleTimeString('pt-BR')}
+          Sistema usando dados mockados para demonstração (POC)
+        </div>
+        
+        {/* Informação sobre a estrutura atual */}
+        <div className="text-xs text-muted-foreground border-t pt-2">
+          <strong>Estrutura:</strong> Cliente → Suite (sem unidades intermediárias)
+          <br />
+          <strong>Fonte:</strong> Dados de teste (src/data/)
         </div>
       </CardContent>
     </Card>

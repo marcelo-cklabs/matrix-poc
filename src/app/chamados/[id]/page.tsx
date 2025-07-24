@@ -129,7 +129,7 @@ function ChamadoDetalhesContent() {
         <Alert variant="destructive">
           <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            Chamado "{chamadoId}" não encontrado ou você não tem permissão para visualizá-lo.
+            Chamado &ldquo;{chamadoId}&rdquo; não encontrado ou você não tem permissão para visualizá-lo.
           </AlertDescription>
         </Alert>
         <div className="mt-4">

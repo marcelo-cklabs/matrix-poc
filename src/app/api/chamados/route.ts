@@ -12,14 +12,19 @@ export async function GET() {
     const chamadosFormatados = chamados.map(chamado => ({
       id: chamado.id,
       clienteId: chamado.clienteId,
-      unidadeId: chamado.unidadeId,
       suiteId: chamado.suiteId,
       titulo: chamado.titulo,
       descricao: chamado.descricao,
       status: chamado.status,
       prioridade: chamado.prioridade,
+      categoria: chamado.categoria,
+      nomeContato: chamado.nomeContato,
+      telefoneContato: chamado.telefoneContato,
+      emailContato: chamado.emailContato,
       dataAbertura: chamado.dataAbertura,
-      dataFechamento: chamado.dataFechamento
+      dataFechamento: chamado.dataFechamento,
+      abertoPor: chamado.abertoPor,
+      atribuidoPara: chamado.atribuidoPara
     }));
 
     console.log('✅ Chamados carregados dos dados de teste:', chamadosFormatados.length);

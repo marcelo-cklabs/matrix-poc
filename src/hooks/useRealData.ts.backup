@@ -1,0 +1,269 @@
+import { useState, useEffect } from 'react';
+import { Cliente, Suite } from '@/types';
+
+// Interfaces dos dados originais (baseado na estrutura dos arquivos)
+interface ClienteOriginal {
+  id: number;
+  nome: string;
+  telefone: string;
+  endereco: string;
+  identificacao: string;
+  descricao: string;
+}
+
+interface EstabelecimentoOriginal {
+  id: number;
+  clienteId: number;
+  nome: string;
+  telefone: string;
+  endereco: string;
+  cliente: ClienteOriginal;
+  fullName: string;
+  ativo: boolean;
+}
+
+interface SuiteOriginal {
+  id: number;
+  estabelecimentoId: number;
+  numero: string;
+  ativo?: boolean;
+  dataCriacao?: string;
+  ultimaAlteracao?: string;
+}
+
+export function useRealData() {
+  const [clientes, setClientes] = useState<Cliente[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadRealData = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        // Simular delay realista
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        // Carregar dados dos arquivos
+        const [clientesResponse, estabelecimentosResponse] = await Promise.all([
+          fetch('/api/clientes'),
+          fetch('/api/estabelecimentos')
+        ]);
+
+        if (!clientesResponse.ok || !estabelecimentosResponse.ok) {
+          throw new Error('Erro ao carregar dados básicos');
+        }
+
+        const clientesOriginais: ClienteOriginal[] = await clientesResponse.json();
+        const estabelecimentosOriginais: EstabelecimentoOriginal[] = await estabelecimentosResponse.json();
+        
+        // Tentar carregar suítes, mas não falhar se não conseguir
+        let suitesOriginais: SuiteOriginal[] = [];
+        try {
+          const suitesResponse = await fetch('/api/suites');
+          if (suitesResponse.ok) {
+            suitesOriginais = await suitesResponse.json();
+            console.log('Suítes carregadas com sucesso:', suitesOriginais.length);
+          } else {
+            console.warn('Falha ao carregar suítes, continuando sem elas');
+          }
+        } catch (suitesError) {
+          console.warn('Erro ao carregar suítes:', suitesError);
+        }
+
+        // Transformar dados para a estrutura do Matrix
+        const clientesTransformados = transformarDados(
+          clientesOriginais, 
+          estabelecimentosOriginais,
+          suitesOriginais
+        );
+        
+        setClientes(clientesTransformados);
+      } catch (err) {
+        console.error('Erro ao carregar dados:', err);
+        setError('Erro ao carregar dados do sistema');
+        
+        // Fallback para dados mockados em caso de erro
+        setClientes(getDadosMockados());
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadRealData();
+  }, []);
+
+  return { clientes, loading, error };
+}
+
+function transformarDados(
+  clientesOriginais: ClienteOriginal[], 
+  estabelecimentosOriginais: EstabelecimentoOriginal[],
+  suitesOriginais: SuiteOriginal[]
+): Cliente[] {
+  const clientesMap = new Map<number, Cliente>();
+
+  // Processar clientes únicos
+  clientesOriginais.forEach(clienteOriginal => {
+    if (!clientesMap.has(clienteOriginal.id)) {
+      const cliente: Cliente = {
+        id: clienteOriginal.id.toString(),
+        nome: clienteOriginal.nome,
+        cnpj: clienteOriginal.identificacao || 'Não informado',
+        telefone: clienteOriginal.telefone || 'Não informado',
+        email: `contato@${clienteOriginal.nome.toLowerCase().replace(/\s+/g, '')}.com.br`,
+        enderecoId: '1', // Valor padrão
+        ativo: true,
+        suites: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      clientesMap.set(clienteOriginal.id, cliente);
+    }
+  });
+
+  // Mapa para associar estabelecimentos com clientes
+  const estabelecimentosMap = new Map<number, number>();
+
+  // Processar estabelecimentos e mapear para clientes
+  estabelecimentosOriginais.forEach(estabelecimento => {
+    if (estabelecimento.ativo) {
+      estabelecimentosMap.set(estabelecimento.id, estabelecimento.clienteId);
+    }
+  });
+
+  // Processar suítes e associar diretamente aos clientes
+  console.log('Processando', suitesOriginais.length, 'suítes...');
+  let suitesAssociadas = 0;
+  
+  suitesOriginais.forEach(suiteOriginal => {
+    const clienteId = estabelecimentosMap.get(suiteOriginal.estabelecimentoId);
+    const cliente = clienteId ? clientesMap.get(clienteId) : null;
+    
+    if (cliente && (suiteOriginal.ativo !== false)) {
+      const suite: Suite = {
+        id: suiteOriginal.id.toString(),
+        clienteId: cliente.id,
+        categoriaSuiteId: '1', // Categoria padrão
+        numero: suiteOriginal.numero || 'S/N',
+        descricao: `Suíte ${suiteOriginal.numero}`,
+        ativo: suiteOriginal.ativo !== false,
+        equipamentos: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+
+      cliente.suites.push(suite);
+      suitesAssociadas++;
+    }
+  });
+  
+  console.log('Suítes associadas com sucesso:', suitesAssociadas);
+  
+  // Log de resumo
+  const clientesFinais = Array.from(clientesMap.values()).filter(cliente => cliente.suites.length > 0);
+  const totalSuites = clientesFinais.reduce((total, cliente) => total + cliente.suites.length, 0);
+  console.log('Resumo final - Clientes:', clientesFinais.length, 'Total de suítes:', totalSuites);
+
+  return Array.from(clientesMap.values()).filter(cliente => cliente.suites.length > 0);
+}
+
+function getDadosMockados(): Cliente[] {
+  return [
+    {
+      id: '1',
+      nome: 'Grupo Getan',
+      cnpj: '00.000.000/0001-00',
+      telefone: '(62) 3288-1371',
+      email: 'contato@grupogetan.com.br',
+      enderecoId: '1',
+      ativo: true,
+      suites: [
+        {
+          id: '1',
+          clienteId: '1',
+          categoriaSuiteId: '1',
+          numero: '101',
+          descricao: 'Suíte padrão',
+          ativo: true,
+          equipamentos: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: '2',
+          clienteId: '1',
+          categoriaSuiteId: '2',
+          numero: '102',
+          descricao: 'Suíte de luxo',
+          ativo: true,
+          equipamentos: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        }
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+    {
+      id: '2',
+      nome: 'Rede Passion',
+      cnpj: '11.111.111/0001-11',
+      telefone: '(62) 3321-4567',
+      email: 'contato@redepassion.com.br',
+      enderecoId: '2',
+      ativo: true,
+      suites: [
+        {
+          id: '3',
+          clienteId: '2',
+          categoriaSuiteId: '3',
+          numero: '201',
+          descricao: 'Suíte presidencial',
+          ativo: true,
+          equipamentos: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        }
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    },
+    {
+      id: '3',
+      nome: 'Hotel Executive',
+      cnpj: '22.222.222/0001-22',
+      telefone: '(62) 3234-5678',
+      email: 'reservas@hotelexecutive.com.br',
+      enderecoId: '3',
+      ativo: true,
+      suites: [
+        {
+          id: '4',
+          clienteId: '3',
+          categoriaSuiteId: '1',
+          numero: '301',
+          descricao: 'Suíte standard',
+          ativo: true,
+          equipamentos: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        },
+        {
+          id: '5',
+          clienteId: '3',
+          categoriaSuiteId: '2',
+          numero: '302',
+          descricao: 'Suíte de luxo',
+          ativo: true,
+          equipamentos: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        }
+      ],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }
+  ];
+}
