@@ -1,0 +1,478 @@
+# azure-pipelines.yml - Matrix POC Pipeline
+# Pipeline simplificado apenas para ambiente DEV
+
+trigger:
+  branches:
+    include:
+      - dev
+      - main
+      - feature/*
+      - u-*
+      - hotfix/*
+      - bugfix/*
+
+pr:
+  branches:
+    include:
+      - dev
+      - main
+  paths:
+    exclude:
+      - "*.md"
+      - "docs/*"
+
+pool:
+  name: "CORUSCANT"
+  demands:
+    - agent.name -equals Yoda
+
+variables:
+  imageName: "matrix-poc"
+  containerName: "matrix-poc-container"
+  testPort: "3001"
+  devPort: "3000"
+  buildConfiguration: "Release"
+  isMainBranch: $[eq(variables['Build.SourceBranch'], 'refs/heads/main')]
+  isDevBranch: $[eq(variables['Build.SourceBranch'], 'refs/heads/dev')]
+  isPullRequest: $[eq(variables['Build.Reason'], 'PullRequest')]
+
+stages:
+  - stage: Build
+    displayName: "Build and Test"
+    jobs:
+      - job: BuildJob
+        displayName: "Build Docker Image"
+        steps:
+          - checkout: self
+            clean: true
+            displayName: "Checkout Source Code"
+
+          - script: |
+              echo "Building Matrix POC..."
+              echo "Branch: $(Build.SourceBranch)"
+              echo "Build reason: $(Build.Reason)"
+              echo "Agent: $(Agent.Name)"
+              echo "Pool: $(Agent.MachineName)"
+            displayName: "Build Info"
+
+          - script: |
+              docker --version
+              docker-compose --version
+              node --version
+              npm --version
+            displayName: "Display Tool Versions"
+
+          - task: Docker@2
+            displayName: "Build Docker Image"
+            inputs:
+              command: "build"
+              dockerfile: "Dockerfile"
+              repository: "$(imageName)"
+              tags: |
+                $(Build.BuildNumber)
+                latest
+                $(Build.SourceBranchName)
+            continueOnError: false
+
+          - powershell: |
+              Write-Host "Verificando build e criando tags..."
+
+              # Listar todas as imagens
+              Write-Host "Imagens atuais:"
+              docker images
+
+              # Encontrar imagem mais recente sem tag (dangling)
+              $danglingImages = docker images --filter "dangling=true" --format "{{.ID}}"
+
+              if ($danglingImages) {
+                $latestImage = $danglingImages[0]
+                Write-Host "Imagem sem tag encontrada: $latestImage"
+                
+                # Aplicar tags
+                Write-Host "Aplicando tags..."
+                docker tag $latestImage $(imageName):$(Build.BuildNumber)
+                docker tag $latestImage $(imageName):latest
+                docker tag $latestImage $(imageName):$(Build.SourceBranchName)
+                
+                Write-Host "Tags aplicadas com sucesso!"
+              } else {
+                Write-Host "Nenhuma imagem sem tag encontrada"
+                Write-Host "Verificando se já existem imagens com tag $(imageName)..."
+                docker images $(imageName)
+              }
+
+              Write-Host "Resultado final:"
+              docker images $(imageName)
+            displayName: "Apply Docker Tags"
+
+          - script: |
+              echo "Verificando imagens Docker disponíveis..."
+              docker images
+              echo "Procurando por imagem $(imageName)..."
+              docker images $(imageName)
+              echo "Verificando se imagem $(imageName):$(Build.BuildNumber) existe..."
+              docker images $(imageName):$(Build.BuildNumber)
+              echo "Imagem $(imageName) construída com sucesso!"
+            displayName: "Verify Docker Image"
+
+          - powershell: |
+              Write-Host "Testando imagem Docker do Matrix POC..."
+
+              # Verificar se a imagem foi construída
+              Write-Host "Verificando se a imagem foi construída..."
+              $imageExists = docker images $(imageName):$(Build.BuildNumber) --format "{{.Repository}}:{{.Tag}}"
+              if (-not $imageExists) {
+                Write-Host "Erro: Imagem $(imageName):$(Build.BuildNumber) não foi encontrada"
+                Write-Host "Imagens disponíveis:"
+                docker images $(imageName)
+                exit 1
+              }
+              Write-Host "Imagem encontrada: $imageExists"
+
+              Write-Host "Iniciando container de teste..."
+              docker run --rm -d --name test-container -p $(testPort):3000 $(imageName):$(Build.BuildNumber)
+
+              if ($LASTEXITCODE -ne 0) {
+                Write-Host "Erro ao iniciar container de teste"
+                Write-Host "Verificando imagens disponíveis:"
+                docker images
+                exit 1
+              }
+
+              Write-Host "Aguardando aplicação Next.js inicializar..."
+              Start-Sleep -Seconds 45
+
+              $containerStatus = docker ps --filter "name=test-container" --format "{{.Status}}"
+              Write-Host "Status do container: $containerStatus"
+
+              Write-Host "Fazendo health check..."
+              try {
+                $response = Invoke-WebRequest -Uri "http://localhost:$(testPort)/api/health" -UseBasicParsing -TimeoutSec 30
+                if ($response.StatusCode -eq 200) {
+                  Write-Host "Health check passou! Matrix POC está respondendo."
+                  Write-Host "Status Code: $($response.StatusCode)"
+                  
+                  # Verificar se a resposta contém dados esperados
+                  $content = $response.Content | ConvertFrom-Json
+                  if ($content.status -eq "ok") {
+                    Write-Host "✅ API Health check passou!"
+                    Write-Host "Sistema: $($content.database.type)"
+                    Write-Host "Uptime: $($content.uptime) segundos"
+                  }
+                } else {
+                  Write-Host "Health check falhou! Status Code: $($response.StatusCode)"
+                  exit 1
+                }
+              } catch {
+                Write-Host "Health check falhou! Erro: $($_.Exception.Message)"
+                
+                Write-Host "Logs do container:"
+                docker logs test-container
+                
+                Write-Host "Containers em execução:"
+                docker ps -a
+                
+                exit 1
+              }
+            displayName: "Health Check Test"
+            continueOnError: false
+
+          - powershell: |
+              Write-Host "Testando endpoints principais..."
+
+              try {
+                # Testar dashboard
+                Write-Host "Testando dashboard..."
+                $dashboardResponse = Invoke-WebRequest -Uri "http://localhost:$(testPort)" -UseBasicParsing -TimeoutSec 30
+                if ($dashboardResponse.StatusCode -eq 200) {
+                  Write-Host "✅ Dashboard acessível"
+                } else {
+                  throw "Dashboard falhou: $($dashboardResponse.StatusCode)"
+                }
+
+                # Testar API do dashboard
+                Write-Host "Testando API do dashboard..."
+                $apiResponse = Invoke-WebRequest -Uri "http://localhost:$(testPort)/api/dashboard" -UseBasicParsing -TimeoutSec 30
+                if ($apiResponse.StatusCode -eq 200) {
+                  Write-Host "✅ API Dashboard funcionando"
+                  
+                  # Verificar estrutura dos dados
+                  $apiData = $apiResponse.Content | ConvertFrom-Json
+                  if ($apiData.metricas -and $apiData.chamadosPorCliente) {
+                    Write-Host "✅ Dados mockados carregando corretamente"
+                  }
+                } else {
+                  throw "API Dashboard falhou: $($apiResponse.StatusCode)"
+                }
+
+                Write-Host "🎉 Todos os testes funcionais passaram!"
+
+              } catch {
+                Write-Host "❌ Teste funcional falhou: $($_.Exception.Message)"
+                
+                Write-Host "Logs do container:"
+                docker logs test-container
+                
+                exit 1
+              }
+            displayName: "Functional Tests"
+            continueOnError: false
+
+          - powershell: |
+              Write-Host "Limpando container de teste..."
+
+              try {
+                $stopResult = docker stop test-container 2>&1
+                if ($stopResult -match "test-container") {
+                  Write-Host "Container parado com sucesso"
+                }
+              } catch {
+                Write-Host "Container já estava parado ou não existe"
+              }
+
+              try {
+                $removeResult = docker rm test-container 2>&1
+                if ($removeResult -match "test-container") {
+                  Write-Host "Container removido com sucesso"
+                }
+              } catch {
+                Write-Host "Container já foi removido ou não existe"
+              }
+
+              $portCheck = netstat -an | Select-String ":$(testPort)"
+              if (-not $portCheck) {
+                Write-Host "Porta $(testPort) está livre"
+              } else {
+                Write-Host "Aviso: Porta $(testPort) ainda pode estar em uso"
+              }
+            displayName: "Cleanup Test Container"
+            condition: always()
+
+          - script: |
+              echo "Saving Docker image as artifact..."
+              docker save $(imageName):$(Build.BuildNumber) > $(Build.ArtifactStagingDirectory)/matrix-poc-$(Build.BuildNumber).tar
+            displayName: "Save Docker Image"
+            condition: or(eq(variables.isMainBranch, true), eq(variables.isDevBranch, true))
+
+          - task: PublishBuildArtifacts@1
+            displayName: "Publish Build Artifacts"
+            inputs:
+              PathtoPublish: "$(Build.ArtifactStagingDirectory)"
+              ArtifactName: "docker-image"
+              publishLocation: "Container"
+            condition: or(eq(variables.isMainBranch, true), eq(variables.isDevBranch, true))
+
+  - stage: DeployDev
+    displayName: "Deploy to DEV"
+    dependsOn: Build
+    condition: and(succeeded(), or(eq(variables.isDevBranch, true), eq(variables.isMainBranch, true)), ne(variables.isPullRequest, true))
+    jobs:
+      - deployment: DeployToDevEnvironment
+        displayName: "Deploy to DEV Server"
+        environment: "matrix-poc-dev"
+        variables:
+          deployPort: "3000"
+          deployEnv: "development"
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                  clean: true
+
+                - script: |
+                    echo "Deploying Matrix POC to DEV environment..."
+                    echo "Target port: $(deployPort)"
+                    echo "Environment: $(deployEnv)"
+                    echo "Build: $(Build.BuildNumber)"
+                  displayName: "Deploy Info"
+
+                - powershell: |
+                    Write-Host "Parando containers DEV existentes..."
+
+                    try {
+                      $stopResult = docker stop matrix-poc-dev 2>&1
+                      Write-Host "Container DEV parado"
+                    } catch {
+                      Write-Host "Container DEV não estava rodando"
+                    }
+
+                    try {
+                      $removeResult = docker rm matrix-poc-dev 2>&1
+                      Write-Host "Container DEV removido"
+                    } catch {
+                      Write-Host "Container DEV não existia"
+                    }
+
+                    # Limpar porta se estiver em uso
+                    $portCheck = netstat -an | Select-String ":$(deployPort)"
+                    if ($portCheck) {
+                      Write-Host "Porta $(deployPort) ainda em uso, aguardando..."
+                      Start-Sleep -Seconds 10
+                    }
+                  displayName: "Stop Existing DEV Container"
+                  continueOnError: true
+
+                - powershell: |
+                    Write-Host "Iniciando deploy DEV do Matrix POC..."
+
+                    $deployCommand = "docker run -d --name matrix-poc-dev -p $(deployPort):3000 -e NODE_ENV=$(deployEnv) -e PORT=3000 -e NEXT_PUBLIC_APP_NAME=Matrix -e NEXT_PUBLIC_APP_VERSION=$(Build.BuildNumber) --restart unless-stopped $(imageName):$(Build.BuildNumber)"
+
+                    Write-Host "Executando comando:"
+                    Write-Host $deployCommand
+
+                    Invoke-Expression $deployCommand
+
+                    if ($LASTEXITCODE -eq 0) {
+                      Write-Host "Container DEV iniciado com sucesso"
+                      
+                      # Mostrar informações do container
+                      Write-Host "Informações do container:"
+                      docker ps --filter "name=matrix-poc-dev" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+                    } else {
+                      Write-Host "Erro ao iniciar container DEV"
+                      exit 1
+                    }
+                  displayName: "Deploy to DEV"
+
+                - powershell: |
+                    Write-Host "Aguardando Matrix POC DEV inicializar..."
+                    Start-Sleep -Seconds 30
+
+                    Write-Host "Testando deploy DEV..."
+                    try {
+                      # Teste básico
+                      $response = Invoke-WebRequest -Uri "http://localhost:$(deployPort)" -UseBasicParsing -TimeoutSec 30
+                      if ($response.StatusCode -eq 200) {
+                        Write-Host "✅ Deploy DEV básico funcionando!"
+                      } else {
+                        throw "Status code inválido: $($response.StatusCode)"
+                      }
+
+                      # Teste health check
+                      $healthResponse = Invoke-WebRequest -Uri "http://localhost:$(deployPort)/api/health" -UseBasicParsing -TimeoutSec 30
+                      if ($healthResponse.StatusCode -eq 200) {
+                        $healthData = $healthResponse.Content | ConvertFrom-Json
+                        Write-Host "✅ Health check DEV funcionando!"
+                        Write-Host "Status: $($healthData.status)"
+                        Write-Host "Ambiente: $($healthData.environment)"
+                        Write-Host "Sistema de dados: $($healthData.database.type)"
+                      }
+
+                      # Teste API dashboard
+                      $dashboardResponse = Invoke-WebRequest -Uri "http://localhost:$(deployPort)/api/dashboard" -UseBasicParsing -TimeoutSec 30
+                      if ($dashboardResponse.StatusCode -eq 200) {
+                        Write-Host "✅ API Dashboard DEV funcionando!"
+                      }
+
+                      Write-Host ""
+                      Write-Host "🎉 DEPLOY DEV BEM-SUCEDIDO!"
+                      Write-Host "URL DEV: http://localhost:$(deployPort)"
+                      Write-Host "Health Check: http://localhost:$(deployPort)/api/health"
+                      Write-Host "API Dashboard: http://localhost:$(deployPort)/api/dashboard"
+                      Write-Host "Build: $(Build.BuildNumber)"
+
+                    } catch {
+                      Write-Host "❌ Deploy DEV falhou: $($_.Exception.Message)"
+                      
+                      Write-Host "Logs do container DEV:"
+                      docker logs matrix-poc-dev
+                      
+                      Write-Host "Status do container:"
+                      docker ps -a --filter "name=matrix-poc-dev"
+                      
+                      exit 1
+                    }
+                  displayName: "Verify DEV Deployment"
+
+                - powershell: |
+                    Write-Host "Limpando imagens antigas..."
+                    
+                    # Manter apenas as 3 imagens mais recentes
+                    $oldImages = docker images $(imageName) --format "{{.Tag}}" | Where-Object { $_ -match "^\d+$" } | Sort-Object -Descending | Select-Object -Skip 3
+                    
+                    if ($oldImages) {
+                      Write-Host "Removendo imagens antigas:"
+                      foreach ($tag in $oldImages) {
+                        try {
+                          docker rmi "$(imageName):$tag" 2>&1
+                          Write-Host "Removida: $(imageName):$tag"
+                        } catch {
+                          Write-Host "Não foi possível remover: $(imageName):$tag"
+                        }
+                      }
+                    } else {
+                      Write-Host "Nenhuma imagem antiga para remover"
+                    }
+
+                    # Limpar imagens órfãs
+                    docker image prune -f
+
+                    Write-Host "Imagens finais:"
+                    docker images $(imageName)
+                  displayName: "Cleanup Old Images"
+
+  - stage: Notifications
+    displayName: "Send Notifications"
+    dependsOn:
+      - Build
+      - DeployDev
+    condition: always()
+    jobs:
+      - job: NotifyResults
+        displayName: "Send Deployment Notifications"
+        steps:
+          - powershell: |
+              Write-Host "RESUMO DO DEPLOYMENT MATRIX POC"
+              Write-Host "=============================="
+              Write-Host "Branch: $(Build.SourceBranchName)"
+              Write-Host "Build: $(Build.BuildNumber)"
+              Write-Host "Commit: $(Build.SourceVersion)"
+              Write-Host "Executado por: $(Build.RequestedFor)"
+              Write-Host "Status: $(Agent.JobStatus)"
+              Write-Host ""
+
+              if ("$(Build.SourceBranchName)" -eq "dev" -or "$(Build.SourceBranchName)" -eq "main") {
+                Write-Host "✅ Deploy DEV concluído"
+                Write-Host "URLs disponíveis:"
+                Write-Host "  - Principal: http://localhost:$(devPort)"
+                Write-Host "  - Health: http://localhost:$(devPort)/api/health"
+                Write-Host "  - Dashboard API: http://localhost:$(devPort)/api/dashboard"
+                Write-Host ""
+                Write-Host "Funcionalidades:"
+                Write-Host "  - 📊 Dashboard com métricas e gráficos"
+                Write-Host "  - 🏢 Sistema de gestão de clientes"
+                Write-Host "  - 🔧 Gerenciamento de equipamentos"
+                Write-Host "  - 📞 Controle de chamados"
+                Write-Host "  - 🗄️ Dados mockados para demonstração"
+              }
+
+              Write-Host ""
+              Write-Host "Containers ativos:"
+              docker ps --filter "name=matrix-poc" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+
+              Write-Host ""
+              Write-Host "Imagens disponíveis:"
+              docker images $(imageName) --format "table {{.Repository}}\t{{.Tag}}\t{{.Size}}"
+            displayName: "Deployment Summary"
+            condition: succeeded()
+
+          - powershell: |
+              Write-Host "DEPLOYMENT MATRIX POC FALHOU"
+              Write-Host "============================="
+              Write-Host "Branch: $(Build.SourceBranchName)"
+              Write-Host "Build: $(Build.BuildNumber)"
+              Write-Host "Verifique os logs acima para detalhes."
+              Write-Host ""
+              Write-Host "Para debug, verifique:"
+              Write-Host "1. Status dos containers: docker ps -a"
+              Write-Host "2. Logs da aplicação: docker logs matrix-poc-dev"
+              Write-Host "3. Imagens disponíveis: docker images matrix-poc"
+              Write-Host "4. Health check manual: curl http://localhost:3000/api/health"
+              Write-Host ""
+              Write-Host "Comandos de recuperação:"
+              Write-Host "- Reiniciar container: docker restart matrix-poc-dev"
+              Write-Host "- Ver logs: docker logs -f matrix-poc-dev"
+              Write-Host "- Rebuild manual: docker-compose build && docker-compose up -d"
+            displayName: "Failure Notification"
+            condition: failed()

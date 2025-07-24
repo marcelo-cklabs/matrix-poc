@@ -1,6 +1,6 @@
 # 🏢 Matrix POC - Sistema de Gestão Ecxus
 
-Sistema de gestão desenvolvido para a **Ecxus Tecnologia**, focado no gerenciamento de equipamentos, clientes, unidades e chamados de suporte. O projeto implementa um dashboard moderno com visualizações interativas usando Next.js, TypeScript e SQLite.
+Sistema de gestão desenvolvido para a **Ecxus Tecnologia**, focado no gerenciamento de equipamentos, clientes, unidades e chamados de suporte. O projeto implementa um dashboard moderno com visualizações interativas usando Next.js, TypeScript e dados mockados.
 
 ## 📋 Visão Geral
 
@@ -10,7 +10,7 @@ O **Matrix** é um protótipo (POC) que demonstra:
 - 🔧 Cadastro e controle de equipamentos
 - 🔗 Sistema de associação equipamento ↔ suíte
 - 📞 Gerenciamento de chamados de suporte
-- 🗄️ Banco SQLite com dados persistentes
+- 🗄️ Dados de demonstração em formato JSON
 
 **Arquitetura:** Empresa → Unidade → Suíte → Equipamentos
 
@@ -18,7 +18,7 @@ O **Matrix** é um protótipo (POC) que demonstra:
 
 - **Framework:** Next.js 15 com App Router
 - **Linguagem:** TypeScript 5
-- **Banco de Dados:** SQLite (better-sqlite3 + sql.js)
+- **Dados:** JSON files (dados mockados)
 - **Estilização:** Tailwind CSS 4
 - **Componentes:** Radix UI
 - **Gráficos:** Recharts 2.12.7
@@ -72,9 +72,6 @@ npm install
 
 # 3. Configurar ambiente
 cp .env.example .env
-
-# 4. Verificar se banco SQLite existe
-ls -la public/matrix.db
 ```
 
 ## 🎮 Executando a Aplicação
@@ -153,43 +150,32 @@ matrix-poc/
 │   │   ├── equipamentos/     # Páginas de equipamentos
 │   │   ├── associacoes/      # Páginas de associações
 │   │   └── page.tsx          # Dashboard principal
-│   ├── lib/
-│   │   └── database.ts       # Conexão SQLite
+│   ├── data/
+│   │   └── mock-data.json    # Dados de demonstração
 │   ├── types/
 │   │   └── index.ts          # Definições TypeScript
 │   └── hooks/
 │       └── useDashboardData.ts
-├── public/
-│   ├── matrix.db             # Banco SQLite
-│   └── data/                 # Dados JSON (backup)
+├── public/                   # Arquivos estáticos
 ├── docs/                     # Documentação
 ├── docker-compose.yml        # Configuração Docker
 ├── Dockerfile               # Imagem Docker
 └── package.json            # Dependências e scripts
 ```
 
-## 🗄️ Banco de Dados
+## 🗄️ Dados do Sistema
 
-### **SQLite Schema Principal:**
+### **Estrutura de Dados Mockados:**
 - **clientes** - Empresas/redes de estabelecimentos
 - **estabelecimentos** - Unidades físicas dos clientes
 - **categoria_suite** - Tipos de suíte (Standard, Premium, etc.)
 - **suites** - Quartos/suítes dos estabelecimentos
 - **equipamentos** - Dispositivos (AR, Central, etc.)
-- **equipamento_suite** - Associações equipamento ↔ suíte
+- **associações** - Relacionamentos equipamento ↔ suíte
 - **chamados** - Tickets de suporte
 
-### **Comandos Úteis:**
-```bash
-# Migrar dados JSON para SQLite (se necessário)
-npm run migrate
-
-# Verificar tabelas e dados
-sqlite3 public/matrix.db "SELECT name FROM sqlite_master WHERE type='table';"
-
-# Ver estatísticas
-sqlite3 public/matrix.db "SELECT COUNT(*) as clientes FROM clientes;"
-```
+### **Fonte dos Dados:**
+Os dados de demonstração estão localizados em `src/data/mock-data.json` e simulam um ambiente real com empresas, equipamentos e chamados fictícios.
 
 ## 🧪 Desenvolvimento e Testes
 
@@ -227,11 +213,8 @@ curl http://localhost:3000/api/equipamentos
 # Logs da aplicação (Docker)
 npm run docker:logs
 
-# Diagnostic do banco
-curl http://localhost:3000/api/debug-db
-
-# Verificar estrutura do banco
-npm run debug-db
+# Verificar health da aplicação
+curl http://localhost:3000/api/health
 ```
 
 ## 📝 Trabalhando em Tarefas
@@ -283,11 +266,14 @@ curl http://localhost:3000/api/health
 ```typescript
 // src/app/api/exemplo/route.ts
 import { NextResponse } from 'next/server';
-import { query } from '@/lib/database';
+import { mockData } from '@/data';
 
 export async function GET() {
   try {
-    const data = await query('SELECT * FROM tabela');
+    // Simular delay de API real
+    await new Promise(resolve => setTimeout(resolve, 200));
+    
+    const data = mockData.exemploData;
     return NextResponse.json(data);
   } catch (error) {
     return NextResponse.json(
@@ -319,16 +305,16 @@ export function MeuComponente() {
 }
 ```
 
-#### **Queries SQLite:**
+#### **Trabalhando com Dados Mockados:**
 ```typescript
-// src/lib/database.ts usage
-import { query, queryOne } from '@/lib/database';
+// src/data/mock-data.json usage
+import { mockData } from '@/data';
 
 // Buscar múltiplos registros
-const clientes = await query('SELECT * FROM clientes WHERE ativo = ?', [1]);
+const clientes = mockData.clientes.filter(c => c.ativo);
 
 // Buscar um registro
-const cliente = await queryOne('SELECT * FROM clientes WHERE id = ?', [id]);
+const cliente = mockData.clientes.find(c => c.id === id);
 ```
 
 ## 🚢 Fazendo Commit
@@ -382,7 +368,7 @@ git push origin feature/nome-da-feature
 - [ ] ✅ APIs respondem corretamente
 - [ ] ✅ Interface funciona como esperado
 - [ ] ✅ Sem erros no console do browser
-- [ ] ✅ SQLite funciona corretamente
+- [ ] ✅ Dados mockados funcionam corretamente
 - [ ] ✅ Linting passa (`npm run lint`)
 - [ ] ✅ Build funciona (`npm run build`)
 
@@ -402,17 +388,16 @@ npm run docker:rebuild
 lsof -i :3000
 ```
 
-#### **SQLite com erro:**
+#### **Dados mockados não carregam:**
 ```bash
 # Testar conexão
 curl http://localhost:3000/api/health
 
-# Verificar arquivo
-ls -la public/matrix.db
+# Verificar arquivo de dados
+ls -la src/data/mock-data.json
 
-# Recriar banco (cuidado - perde dados!)
-rm public/matrix.db
-npm run migrate
+# Verificar formato JSON
+npm run lint
 ```
 
 #### **Dependências faltando:**
@@ -443,7 +428,7 @@ taskkill /PID 1234 /F
 - [Tailwind CSS](https://tailwindcss.com/docs)
 - [Radix UI](https://www.radix-ui.com/)
 - [Recharts](https://recharts.org/)
-- [SQLite](https://www.sqlite.org/docs.html)
+- [TypeScript](https://www.typescriptlang.org/docs/)
 
 ### **Comandos Úteis:**
 ```bash

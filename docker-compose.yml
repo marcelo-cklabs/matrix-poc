@@ -1,11 +1,12 @@
 version: "3.8"
 
 services:
-  matrix-web:
+  # Matrix POC - Aplicação principal
+  matrix-poc:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: matrix-web
+    container_name: matrix-poc-container
     ports:
       - "3000:3000"
     environment:
@@ -18,22 +19,48 @@ services:
       - .env
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
     volumes:
-      # Volume para persistir o banco SQLite
-      - matrix-sqlite-data:/app/public
       # Volume para logs (opcional)
       - matrix-logs:/app/logs
     networks:
       - matrix-network
 
+  # Container para desenvolvimento local (perfil dev)
+  matrix-poc-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: matrix-poc-dev
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - HOSTNAME=0.0.0.0
+      - NEXT_PUBLIC_APP_NAME=Matrix
+      - NEXT_PUBLIC_APP_VERSION=dev
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    volumes:
+      - matrix-logs:/app/logs
+    networks:
+      - matrix-network
+    profiles:
+      - dev
+
 volumes:
-  matrix-sqlite-data:
-    driver: local
   matrix-logs:
     driver: local
 
