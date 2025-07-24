@@ -30,7 +30,7 @@ variables:
   imageName: "matrix-poc-dev"
   containerName: "matrix-poc-dev"
   testPort: "3001"
-  devPort: "6000" # PORTA CORRIGIDA PARA 6000
+  devPort: "4020" # PORTA CORRIGIDA PARA 4020
   buildConfiguration: "Release"
   isMainBranch: $[eq(variables['Build.SourceBranch'], 'refs/heads/main')]
   isDevBranch: $[eq(variables['Build.SourceBranch'], 'refs/heads/dev')]
