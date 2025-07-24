@@ -124,11 +124,16 @@ npm start
 
 ### 🌐 **Acessos**
 
-Após iniciar a aplicação:
-- **Local:** http://localhost:3000
-- **Rede:** http://SEU_IP:3000
+#### **Desenvolvimento Local:**
+- **Dashboard:** http://localhost:3000
+- **Rede Local:** http://SEU_IP:3000
 - **Health Check:** http://localhost:3000/api/health
 - **Dashboard API:** http://localhost:3000/api/dashboard
+
+#### **Servidor de Deploy (CI/CD):**
+- **DEV:** http://localhost:6000 🆕
+
+> **Nota:** A porta 6000 é configurada automaticamente pelo pipeline CI/CD.
 
 ## 🗂️ Estrutura do Projeto
 
@@ -410,8 +415,9 @@ npm install
 npm run docker:rebuild
 ```
 
-#### **Port 3000 ocupada:**
+#### **Conflito de Portas:**
 ```bash
+# Local - Port 3000 ocupada
 # macOS/Linux
 lsof -i :3000
 sudo kill -9 PID
@@ -419,6 +425,9 @@ sudo kill -9 PID
 # Windows
 netstat -ano | findstr :3000
 taskkill /PID 1234 /F
+
+# Verificar porta do servidor (se necessário)
+netstat -ano | findstr ":6000"
 ```
 
 ## 📚 Recursos Úteis
