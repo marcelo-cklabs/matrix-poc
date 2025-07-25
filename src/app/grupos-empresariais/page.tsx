@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import Link from 'next/link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -238,10 +239,12 @@ function GruposEmpresariaisContent() {
                       <Edit2 className="h-3 w-3 mr-1" />
                       Editar
                     </Button>
-                    <Button variant="outline" size="sm">
-                      <FileText className="h-3 w-3 mr-1" />
-                      Ver Detalhes
-                    </Button>
+                    <Link href={`/grupos-empresariais/${grupo.id}`}>
+                      <Button variant="outline" size="sm">
+                        <FileText className="h-3 w-3 mr-1" />
+                        Ver Detalhes
+                      </Button>
+                    </Link>
                   </div>
                 </div>
               </CardContent>
