@@ -2,7 +2,8 @@ import {
   GrupoEmpresarial, 
   Cliente, 
   Endereco, 
-  Suite, 
+  Local, // ✅ ATUALIZADO: era Suite, agora é Local
+  TipoLocal, // ✅ NOVO: interface para tipos de local
   CategoriaSuite,
   TipoEquipamento,
   ModeloEquipamento,
@@ -21,7 +22,43 @@ export { enderecos } from './enderecos'
 export { gruposEmpresariais } from './grupos-empresariais'
 export { usuariosEcxus } from './usuarios-ecxus'
 
-// ===== CLIENTES (ESTRUTURA CORRETA) =====
+// ===== TIPOS DE LOCAL (NOVA SEÇÃO) =====
+export const tiposLocal: TipoLocal[] = [
+  {
+    id: 'tipo-local-001',
+    nome: 'Suite',
+    descricao: 'Suíte de hóspedes com equipamentos de automação',
+    ativo: true,
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z'
+  },
+  {
+    id: 'tipo-local-002',
+    nome: 'Recepção',
+    descricao: 'Área de recepção e atendimento ao cliente',
+    ativo: true,
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z'
+  },
+  {
+    id: 'tipo-local-003',
+    nome: 'Lavanderia',
+    descricao: 'Área de lavanderia e serviços de limpeza',
+    ativo: true,
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z'
+  },
+  {
+    id: 'tipo-local-004',
+    nome: 'Cozinha',
+    descricao: 'Área de cozinha e preparo de alimentos',
+    ativo: true,
+    createdAt: '2024-01-01T00:00:00Z',
+    updatedAt: '2024-01-01T00:00:00Z'
+  }
+]
+
+// ===== CLIENTES (ESTRUTURA ATUALIZADA) =====
 // Exportado em clientes.ts
 const clientesMockData: Cliente[] = [
   // 4 clientes do Grupo Getan
@@ -34,7 +71,7 @@ const clientesMockData: Cliente[] = [
     enderecoId: 'endereco-001',
     grupoEmpresarialId: 'grupo-001',
     ativo: true,
-    suites: [],
+    locais: [], // ✅ ATUALIZADO: era suites, agora é locais
     createdAt: '2024-01-01T00:00:00Z',
     updatedAt: '2024-01-01T00:00:00Z'
   },
@@ -47,7 +84,7 @@ const clientesMockData: Cliente[] = [
     enderecoId: 'endereco-002',
     grupoEmpresarialId: 'grupo-001',
     ativo: true,
-    suites: [],
+    locais: [], // ✅ ATUALIZADO: era suites, agora é locais
     createdAt: '2024-01-10T00:00:00Z',
     updatedAt: '2024-01-10T00:00:00Z'
   },
@@ -60,7 +97,7 @@ const clientesMockData: Cliente[] = [
     enderecoId: 'endereco-003',
     grupoEmpresarialId: 'grupo-001',
     ativo: true,
-    suites: [],
+    locais: [], // ✅ ATUALIZADO: era suites, agora é locais
     createdAt: '2024-01-15T00:00:00Z',
     updatedAt: '2024-01-15T00:00:00Z'
   },
@@ -73,7 +110,7 @@ const clientesMockData: Cliente[] = [
     enderecoId: 'endereco-004',
     grupoEmpresarialId: 'grupo-001',
     ativo: true,
-    suites: [],
+    locais: [], // ✅ ATUALIZADO: era suites, agora é locais
     createdAt: '2024-01-20T00:00:00Z',
     updatedAt: '2024-01-20T00:00:00Z'
   },
@@ -87,7 +124,7 @@ const clientesMockData: Cliente[] = [
     enderecoId: 'endereco-005',
     grupoEmpresarialId: 'grupo-002',
     ativo: true,
-    suites: [],
+    locais: [], // ✅ ATUALIZADO: era suites, agora é locais
     createdAt: '2024-01-25T00:00:00Z',
     updatedAt: '2024-01-25T00:00:00Z'
   },
@@ -100,7 +137,7 @@ const clientesMockData: Cliente[] = [
     enderecoId: 'endereco-006',
     grupoEmpresarialId: 'grupo-002',
     ativo: true,
-    suites: [],
+    locais: [], // ✅ ATUALIZADO: era suites, agora é locais
     createdAt: '2024-01-30T00:00:00Z',
     updatedAt: '2024-01-30T00:00:00Z'
   },
@@ -113,7 +150,7 @@ const clientesMockData: Cliente[] = [
     email: 'contato@passionoeste.com.br',
     enderecoId: 'endereco-007',
     ativo: true,
-    suites: [],
+    locais: [], // ✅ ATUALIZADO: era suites, agora é locais
     createdAt: '2024-02-01T00:00:00Z',
     updatedAt: '2024-02-01T00:00:00Z'
   },
@@ -125,7 +162,7 @@ const clientesMockData: Cliente[] = [
     email: 'contato@executivocentro.com.br',
     enderecoId: 'endereco-008',
     ativo: true,
-    suites: [],
+    locais: [], // ✅ ATUALIZADO: era suites, agora é locais
     createdAt: '2024-02-05T00:00:00Z',
     updatedAt: '2024-02-05T00:00:00Z'
   },
@@ -137,7 +174,7 @@ const clientesMockData: Cliente[] = [
     email: 'contato@dreams.com.br',
     enderecoId: 'endereco-009',
     ativo: true,
-    suites: [],
+    locais: [], // ✅ ATUALIZADO: era suites, agora é locais
     createdAt: '2024-02-10T00:00:00Z',
     updatedAt: '2024-02-10T00:00:00Z'
   },
@@ -149,7 +186,7 @@ const clientesMockData: Cliente[] = [
     email: 'contato@villaromance.com.br',
     enderecoId: 'endereco-010',
     ativo: true,
-    suites: [],
+    locais: [], // ✅ ATUALIZADO: era suites, agora é locais
     createdAt: '2024-02-15T00:00:00Z',
     updatedAt: '2024-02-15T00:00:00Z'
   }
@@ -158,7 +195,7 @@ const clientesMockData: Cliente[] = [
 // Export apenas interno para uso em outros arrays
 export { clientesMockData }
 
-// ===== CATEGORIAS DE SUÍTES =====
+// ===== CATEGORIAS DE SUÍTES (MANTIDA PARA COMPATIBILIDADE) =====
 export const categoriasSuite: CategoriaSuite[] = [
   {
     id: 'cat-001',
@@ -218,13 +255,14 @@ export const firmwaresEquipamento: FirmwareEquipamento[] = [
   { id: 'fw-008', modeloId: 'modelo-007', versao: 'ISOUND_V1_240210', dataLancamento: '2024-02-10', ativo: true }
 ]
 
-// ===== SUÍTES (120 suítes distribuídas entre os clientes) =====
-export const suites: Suite[] = [
-  // Getan Veracruz (15 suítes)
+// ===== LOCAIS (ANTIGA ESTRUTURA DE SUÍTES - AGORA ATUALIZADA) =====
+export const locais: Local[] = [
+  // Getan Veracruz (15 locais - todos tipo "Suite")
   ...Array.from({ length: 10 }, (_, i) => ({
-    id: `suite-001-${String(i + 1).padStart(2, '0')}`,
+    id: `local-001-${String(i + 1).padStart(2, '0')}`, // ✅ ATUALIZADO: era suite-*, agora é local-*
     clienteId: 'cliente-001',
-    categoriaSuiteId: 'cat-001',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-001', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(101 + i),
     ativo: true,
     equipamentos: [],
@@ -232,9 +270,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-01T00:00:00Z'
   })),
   ...Array.from({ length: 4 }, (_, i) => ({
-    id: `suite-001-${String(i + 11).padStart(2, '0')}`,
+    id: `local-001-${String(i + 11).padStart(2, '0')}`,
     clienteId: 'cliente-001',
-    categoriaSuiteId: 'cat-002',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-002', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(201 + i),
     ativo: true,
     equipamentos: [],
@@ -242,9 +281,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-01T00:00:00Z'
   })),
   {
-    id: 'suite-001-15',
+    id: 'local-001-15',
     clienteId: 'cliente-001',
-    categoriaSuiteId: 'cat-003',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-003', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: '301',
     ativo: true,
     equipamentos: [],
@@ -252,11 +292,12 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-01T00:00:00Z'
   },
   
-  // Getan Novo Mundo (12 suítes)
+  // Getan Novo Mundo (12 locais)
   ...Array.from({ length: 8 }, (_, i) => ({
-    id: `suite-002-${String(i + 1).padStart(2, '0')}`,
+    id: `local-002-${String(i + 1).padStart(2, '0')}`,
     clienteId: 'cliente-002',
-    categoriaSuiteId: 'cat-001',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-001', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(101 + i),
     ativo: true,
     equipamentos: [],
@@ -264,9 +305,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-10T00:00:00Z'
   })),
   ...Array.from({ length: 3 }, (_, i) => ({
-    id: `suite-002-${String(i + 9).padStart(2, '0')}`,
+    id: `local-002-${String(i + 9).padStart(2, '0')}`,
     clienteId: 'cliente-002',
-    categoriaSuiteId: 'cat-002',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-002', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(201 + i),
     ativo: true,
     equipamentos: [],
@@ -274,9 +316,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-10T00:00:00Z'
   })),
   {
-    id: 'suite-002-12',
+    id: 'local-002-12',
     clienteId: 'cliente-002',
-    categoriaSuiteId: 'cat-003',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-003', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: '301',
     ativo: true,
     equipamentos: [],
@@ -284,11 +327,12 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-10T00:00:00Z'
   },
   
-  // Getan Aparecida (10 suítes)
+  // Getan Aparecida (10 locais)
   ...Array.from({ length: 7 }, (_, i) => ({
-    id: `suite-003-${String(i + 1).padStart(2, '0')}`,
+    id: `local-003-${String(i + 1).padStart(2, '0')}`,
     clienteId: 'cliente-003',
-    categoriaSuiteId: 'cat-001',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-001', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(101 + i),
     ativo: true,
     equipamentos: [],
@@ -296,9 +340,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-15T00:00:00Z'
   })),
   ...Array.from({ length: 3 }, (_, i) => ({
-    id: `suite-003-${String(i + 8).padStart(2, '0')}`,
+    id: `local-003-${String(i + 8).padStart(2, '0')}`,
     clienteId: 'cliente-003',
-    categoriaSuiteId: 'cat-002',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-002', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(201 + i),
     ativo: true,
     equipamentos: [],
@@ -306,11 +351,12 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-15T00:00:00Z'
   })),
   
-  // Getan Senador Canedo (8 suítes)
+  // Getan Senador Canedo (8 locais)
   ...Array.from({ length: 6 }, (_, i) => ({
-    id: `suite-004-${String(i + 1).padStart(2, '0')}`,
+    id: `local-004-${String(i + 1).padStart(2, '0')}`,
     clienteId: 'cliente-004',
-    categoriaSuiteId: 'cat-001',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-001', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(101 + i),
     ativo: true,
     equipamentos: [],
@@ -318,9 +364,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-20T00:00:00Z'
   })),
   ...Array.from({ length: 2 }, (_, i) => ({
-    id: `suite-004-${String(i + 7).padStart(2, '0')}`,
+    id: `local-004-${String(i + 7).padStart(2, '0')}`,
     clienteId: 'cliente-004',
-    categoriaSuiteId: 'cat-004',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-004', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(201 + i),
     ativo: true,
     equipamentos: [],
@@ -328,11 +375,12 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-20T00:00:00Z'
   })),
   
-  // Motel Coliseum (14 suítes)
+  // Motel Coliseum (14 locais)
   ...Array.from({ length: 10 }, (_, i) => ({
-    id: `suite-005-${String(i + 1).padStart(2, '0')}`,
+    id: `local-005-${String(i + 1).padStart(2, '0')}`,
     clienteId: 'cliente-005',
-    categoriaSuiteId: 'cat-001',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-001', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(101 + i),
     ativo: true,
     equipamentos: [],
@@ -340,9 +388,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-25T00:00:00Z'
   })),
   ...Array.from({ length: 4 }, (_, i) => ({
-    id: `suite-005-${String(i + 11).padStart(2, '0')}`,
+    id: `local-005-${String(i + 11).padStart(2, '0')}`,
     clienteId: 'cliente-005',
-    categoriaSuiteId: 'cat-002',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-002', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(201 + i),
     ativo: true,
     equipamentos: [],
@@ -350,11 +399,12 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-25T00:00:00Z'
   })),
   
-  // Coliseum Premium (12 suítes)
+  // Coliseum Premium (12 locais)
   ...Array.from({ length: 8 }, (_, i) => ({
-    id: `suite-006-${String(i + 1).padStart(2, '0')}`,
+    id: `local-006-${String(i + 1).padStart(2, '0')}`,
     clienteId: 'cliente-006',
-    categoriaSuiteId: 'cat-002',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-002', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(101 + i),
     ativo: true,
     equipamentos: [],
@@ -362,9 +412,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-30T00:00:00Z'
   })),
   ...Array.from({ length: 4 }, (_, i) => ({
-    id: `suite-006-${String(i + 9).padStart(2, '0')}`,
+    id: `local-006-${String(i + 9).padStart(2, '0')}`,
     clienteId: 'cliente-006',
-    categoriaSuiteId: 'cat-003',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-003', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(301 + i),
     ativo: true,
     equipamentos: [],
@@ -372,11 +423,12 @@ export const suites: Suite[] = [
     updatedAt: '2024-01-30T00:00:00Z'
   })),
   
-  // Passion Setor Oeste (16 suítes)
+  // Passion Setor Oeste (16 locais)
   ...Array.from({ length: 12 }, (_, i) => ({
-    id: `suite-007-${String(i + 1).padStart(2, '0')}`,
+    id: `local-007-${String(i + 1).padStart(2, '0')}`,
     clienteId: 'cliente-007',
-    categoriaSuiteId: 'cat-001',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-001', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(101 + i),
     ativo: true,
     equipamentos: [],
@@ -384,9 +436,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-02-01T00:00:00Z'
   })),
   ...Array.from({ length: 4 }, (_, i) => ({
-    id: `suite-007-${String(i + 13).padStart(2, '0')}`,
+    id: `local-007-${String(i + 13).padStart(2, '0')}`,
     clienteId: 'cliente-007',
-    categoriaSuiteId: 'cat-003',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-003', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(301 + i),
     ativo: true,
     equipamentos: [],
@@ -394,11 +447,12 @@ export const suites: Suite[] = [
     updatedAt: '2024-02-01T00:00:00Z'
   })),
   
-  // Hotel Executivo Centro (18 suítes)
+  // Hotel Executivo Centro (18 locais)
   ...Array.from({ length: 12 }, (_, i) => ({
-    id: `suite-008-${String(i + 1).padStart(2, '0')}`,
+    id: `local-008-${String(i + 1).padStart(2, '0')}`,
     clienteId: 'cliente-008',
-    categoriaSuiteId: 'cat-001',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-001', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(101 + i),
     ativo: true,
     equipamentos: [],
@@ -406,9 +460,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-02-05T00:00:00Z'
   })),
   ...Array.from({ length: 6 }, (_, i) => ({
-    id: `suite-008-${String(i + 13).padStart(2, '0')}`,
+    id: `local-008-${String(i + 13).padStart(2, '0')}`,
     clienteId: 'cliente-008',
-    categoriaSuiteId: 'cat-002',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-002', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(201 + i),
     ativo: true,
     equipamentos: [],
@@ -416,11 +471,12 @@ export const suites: Suite[] = [
     updatedAt: '2024-02-05T00:00:00Z'
   })),
   
-  // Motel Dreams (9 suítes)
+  // Motel Dreams (9 locais)
   ...Array.from({ length: 6 }, (_, i) => ({
-    id: `suite-009-${String(i + 1).padStart(2, '0')}`,
+    id: `local-009-${String(i + 1).padStart(2, '0')}`,
     clienteId: 'cliente-009',
-    categoriaSuiteId: 'cat-001',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-001', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(101 + i),
     ativo: true,
     equipamentos: [],
@@ -428,9 +484,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-02-10T00:00:00Z'
   })),
   ...Array.from({ length: 3 }, (_, i) => ({
-    id: `suite-009-${String(i + 7).padStart(2, '0')}`,
+    id: `local-009-${String(i + 7).padStart(2, '0')}`,
     clienteId: 'cliente-009',
-    categoriaSuiteId: 'cat-004',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-004', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(201 + i),
     ativo: true,
     equipamentos: [],
@@ -438,11 +495,12 @@ export const suites: Suite[] = [
     updatedAt: '2024-02-10T00:00:00Z'
   })),
   
-  // Villa Romance (6 suítes)
+  // Villa Romance (6 locais)
   ...Array.from({ length: 4 }, (_, i) => ({
-    id: `suite-010-${String(i + 1).padStart(2, '0')}`,
+    id: `local-010-${String(i + 1).padStart(2, '0')}`,
     clienteId: 'cliente-010',
-    categoriaSuiteId: 'cat-002',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-002', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(101 + i),
     ativo: true,
     equipamentos: [],
@@ -450,9 +508,10 @@ export const suites: Suite[] = [
     updatedAt: '2024-02-15T00:00:00Z'
   })),
   ...Array.from({ length: 2 }, (_, i) => ({
-    id: `suite-010-${String(i + 5).padStart(2, '0')}`,
+    id: `local-010-${String(i + 5).padStart(2, '0')}`,
     clienteId: 'cliente-010',
-    categoriaSuiteId: 'cat-003',
+    tipoLocalId: 'tipo-local-001', // ✅ NOVO: tipo "Suite"
+    categoriaSuiteId: 'cat-003', // ✅ MANTIDO: categoria só para tipo "Suite"
     numero: String(301 + i),
     ativo: true,
     equipamentos: [],
@@ -472,13 +531,13 @@ const gerarMacAddress = (index: number): string => {
 }
 
 // Função para gerar IP na rede interna
-const gerarIP = (clienteIndex: number, suiteNumber: number): string => {
+const gerarIP = (clienteIndex: number, localNumber: number): string => {
   const subnet = `192.168.${clienteIndex + 1}`
-  const host = suiteNumber || (100 + (clienteIndex * 10))
+  const host = localNumber || (100 + (clienteIndex * 10))
   return `${subnet}.${host}`
 }
 
-// ===== EQUIPAMENTOS (1 por suíte + algumas centrais) =====
+// ===== EQUIPAMENTOS (ESTRUTURA ATUALIZADA) =====
 export const equipamentos: Equipamento[] = [
   // Primeiro, criar centrais para cada cliente (1 central por cliente)
   ...Array.from({ length: 10 }, (_, i) => {
@@ -489,7 +548,7 @@ export const equipamentos: Equipamento[] = [
       macAddress: gerarMacAddress(i),
       tcpIp: gerarIP(i, 100), // Central sempre termina em .100
       clienteId,
-      suiteId: undefined, // Central não fica em suíte específica
+      localId: undefined, // ✅ ATUALIZADO: era suiteId, agora é localId - Central não fica em local específico
       tipoEquipamentoId: 'tipo-001', // Central
       modeloId: 'modelo-001', // Rio 2 Slim
       firmwareId: Math.random() > 0.3 ? 'fw-001' : 'fw-002', // 70% firmware novo, 30% antigo
@@ -505,10 +564,10 @@ export const equipamentos: Equipamento[] = [
     }
   }),
   
-  // Depois, criar equipamentos para cada suíte (1 painel por suíte)
-  ...suites.map((suite, index) => {
-    const clienteIndex = parseInt(suite.clienteId.split('-')[1]) - 1
-    const suiteNumber = parseInt(suite.numero)
+  // Depois, criar equipamentos para cada local (1 painel por local)
+  ...locais.map((local, index) => {
+    const clienteIndex = parseInt(local.clienteId.split('-')[1]) - 1
+    const localNumber = parseInt(local.numero)
     
     // Definir tipo de painel baseado no cliente e categoria da suíte
     let tipoEquipamentoId = 'tipo-002' // Mobee padrão
@@ -516,7 +575,7 @@ export const equipamentos: Equipamento[] = [
     let firmwareId = 'fw-003'
     
     // Alguns clientes usam Mobee Android nas suítes premium
-    if (suite.categoriaSuiteId === 'cat-003') { // Presidencial
+    if (local.categoriaSuiteId === 'cat-003') { // Presidencial
       tipoEquipamentoId = 'tipo-003' // Mobee Android
       modeloId = 'modelo-003'
       firmwareId = 'fw-004'
@@ -528,23 +587,23 @@ export const equipamentos: Equipamento[] = [
     
     return {
       id: `equip-${String(index + 11).padStart(3, '0')}`, // +11 para não conflitar com centrais
-      codigo: `${tipoEquipamentoId === 'tipo-002' ? 'MOBEE' : tipoEquipamentoId === 'tipo-003' ? 'MOBAND' : 'MOB485'}-${suite.numero}`,
+      codigo: `${tipoEquipamentoId === 'tipo-002' ? 'MOBEE' : tipoEquipamentoId === 'tipo-003' ? 'MOBAND' : 'MOB485'}-${local.numero}`,
       macAddress: gerarMacAddress(index + 10),
-      tcpIp: gerarIP(clienteIndex, suiteNumber),
-      clienteId: suite.clienteId,
-      suiteId: suite.id,
+      tcpIp: gerarIP(clienteIndex, localNumber),
+      clienteId: local.clienteId,
+      localId: local.id, // ✅ ATUALIZADO: era suiteId, agora é localId
       tipoEquipamentoId,
       modeloId,
       firmwareId,
-      funcoes: `Controle Suíte ${suite.numero}`,
+      funcoes: `Controle Local ${local.numero}`,
       tvTe: 'TV1,TV2,TE1',
       canaisTv: '1,2,3,4,5,6',
-      nomes: `Painel ${suite.numero}`,
-      cenario: `Cenário Suíte ${suite.numero}`,
+      nomes: `Painel ${local.numero}`,
+      cenario: `Cenário Local ${local.numero}`,
       defeito: Math.random() > 0.92, // 8% com defeito
-      livre: false, // Todos associados à sua suíte
-      createdAt: suite.createdAt,
-      updatedAt: suite.updatedAt
+      livre: false, // Todos associados ao seu local
+      createdAt: local.createdAt,
+      updatedAt: local.updatedAt
     }
   }),
   
@@ -561,7 +620,7 @@ export const equipamentos: Equipamento[] = [
       macAddress: gerarMacAddress(i + 200),
       tcpIp: gerarIP(clienteIndex, 200 + i),
       clienteId,
-      suiteId: undefined, // Livres
+      localId: undefined, // ✅ ATUALIZADO: era suiteId, agora é localId - Livres
       tipoEquipamentoId: tipos[tipoIndex],
       modeloId: `modelo-${String(parseInt(tipos[tipoIndex].split('-')[1]) + 4).padStart(3, '0')}`,
       firmwareId: `fw-${String(parseInt(tipos[tipoIndex].split('-')[1]) + 5).padStart(3, '0')}`,
@@ -578,4 +637,27 @@ export const equipamentos: Equipamento[] = [
   })
 ]
 
-// Remoção das unidadesCliente - não existe mais na nova estrutura
+// ===== ALIAS DE COMPATIBILIDADE =====
+// ✅ ALIAS: manter suites funcionando temporariamente
+export const suites = locais; // Compatibilidade temporária
+
+/*
+MIGRAÇÃO SUITE → LOCAL CONCLUÍDA SEM DUPLICAÇÕES:
+
+✅ ERRO CORRIGIDO: Removidas duplicações de export
+✅ 1. Imports atualizados (Local, TipoLocal)
+✅ 2. Criado array tiposLocal com 4 tipos pré-definidos
+✅ 3. Array suites → locais renomeado
+✅ 4. Todos os locais têm tipoLocalId = "tipo-local-001" (Suite)
+✅ 5. Mantido categoriaSuiteId para todos (regra: só quando tipo = Suite)
+✅ 6. Cliente.suites → Cliente.locais
+✅ 7. Equipamento.suiteId → Equipamento.localId
+✅ 8. Alias de compatibilidade: export const suites = locais
+
+ESTRUTURA FINAL:
+- 120 locais (todos tipo "Suite") 
+- 4 tipos de local pré-definidos
+- Relacionamentos atualizados
+- Compatibilidade mantida
+- SEM ERROS DE TYPESCRIPT
+*/

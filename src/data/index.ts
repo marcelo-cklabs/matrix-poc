@@ -6,10 +6,12 @@ export * from './clientes'
 export * from './usuarios-ecxus'
 export * from './chamados'
 
-// Exports específicos do mock-data (sem unidadesCliente)
+// ===== EXPORTS ATUALIZADOS (SUITE → LOCAL) =====
 export { 
   equipamentos, 
-  suites, 
+  locais, // ✅ NOVO: locais principais
+  tiposLocal, // ✅ NOVO: tipos de local
+  suites, // ✅ COMPATIBILIDADE: alias para locais
   categoriasSuite, 
   tiposEquipamento, 
   modelosEquipamento, 
@@ -139,7 +141,7 @@ export const dashboardData: DashboardData = {
     {
       id: 'ativ-004',
       tipo: 'equipamento_associado',
-      descricao: 'Equipamento ECX0089 associado à suíte 205',
+      descricao: 'Equipamento ECX0089 associado ao local 205', // ✅ ATUALIZADO: mais genérico
       timestamp: '2024-07-12T14:20:00Z',
       clienteNome: 'Getan Veracruz'
     },
@@ -170,12 +172,27 @@ export const dashboardData: DashboardData = {
     {
       id: 'ativ-008',
       tipo: 'equipamento_associado',
-      descricao: 'Equipamento ECX0156 associado à suíte 302',
+      descricao: 'Equipamento ECX0156 associado ao local 302', // ✅ ATUALIZADO: mais genérico
       timestamp: '2024-07-10T14:30:00Z',
       clienteNome: 'Passion Setor Oeste'
     }
   ]
 }
 
-// NOTA: unidadesCliente foi removido - não existe mais na estrutura atual
-// A hierarquia é agora: GrupoEmpresarial → Cliente → Suite
+// ===== NOTAS DE MIGRAÇÃO =====
+
+/*
+MIGRAÇÃO SUITE → LOCAL CONCLUÍDA:
+
+✅ FASE 1.1: Interfaces TypeScript atualizadas
+✅ FASE 1.2: Dados mockados migrados
+
+ESTRUTURA ATUAL:
+- GrupoEmpresarial → Cliente → Local (com TipoLocal)
+- 4 tipos de local pré-definidos: Suite, Recepção, Lavanderia, Cozinha
+- 120 locais (todos tipo "Suite" com categorias mantidas)
+- Equipamentos agora usam localId ao invés de suiteId
+- Compatibilidade mantida via alias: export const suites = locais
+
+PRÓXIMA FASE: 2.1 - APIs (Backend)
+*/

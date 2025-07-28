@@ -10,7 +10,7 @@ export interface GrupoEmpresarial {
   updatedAt: string;
 }
 
-// ===== CLIENTE (ESTRUTURA CORRETA) =====
+// ===== CLIENTE (ESTRUTURA ATUALIZADA) =====
 
 export interface Cliente {
   id: string;
@@ -25,8 +25,8 @@ export interface Cliente {
   grupoEmpresarialId?: string;
   grupoEmpresarial?: GrupoEmpresarial;
   ativo: boolean;
-  // Cliente tem suítes diretamente
-  suites: Suite[];
+  // Cliente agora tem locais ao invés de suítes
+  locais: Local[];
   // Campos de auditoria
   createdAt: string;
   updatedAt: string;
@@ -73,21 +73,42 @@ export interface Cidade {
   paisId: string;
 }
 
-// ===== SUÍTE (ESTRUTURA CORRETA) =====
+// ===== TIPO DE LOCAL (NOVA INTERFACE) =====
 
-export interface Suite {
+export interface TipoLocal {
   id: string;
-  clienteId: string; // Agora liga diretamente ao cliente
-  categoriaSuiteId: string;
-  numero: string;
-  descricao?: string;
+  nome: string; // "Suite", "Recepção", "Lavanderia", "Cozinha"
+  descricao: string;
   ativo: boolean;
-  equipamentos: Equipamento[];
-  categoria?: CategoriaSuite;
   // Campos de auditoria
   createdAt: string;
   updatedAt: string;
 }
+
+// ===== LOCAL (ANTIGA SUÍTE - ESTRUTURA ATUALIZADA) =====
+
+export interface Local {
+  id: string;
+  clienteId: string; // Liga diretamente ao cliente
+  tipoLocalId: string; // Nova propriedade obrigatória
+  numero: string;
+  descricao?: string;
+  ativo: boolean;
+  
+  // Categoria de suíte - OPCIONAL, só quando tipoLocalId = "Suite"
+  categoriaSuiteId?: string;
+  categoria?: CategoriaSuite;
+  
+  // Relacionamentos
+  equipamentos: Equipamento[];
+  tipoLocal?: TipoLocal;
+  
+  // Campos de auditoria
+  createdAt: string;
+  updatedAt: string;
+}
+
+// ===== CATEGORIA DE SUÍTE (MANTIDA PARA COMPATIBILIDADE) =====
 
 export interface CategoriaSuite {
   id: string;
@@ -97,15 +118,15 @@ export interface CategoriaSuite {
   categoriaGlobal: boolean;
 }
 
-// ===== EQUIPAMENTO (ESTRUTURA CORRETA) =====
+// ===== EQUIPAMENTO (ESTRUTURA ATUALIZADA) =====
 
 export interface Equipamento {
   id: string;
   codigo: string;
   macAddress: string;
   tcpIp?: string; // IP do equipamento na rede interna
-  clienteId: string; // Agora liga diretamente ao cliente
-  suiteId?: string; // null = equipamento não associado
+  clienteId: string; // Liga diretamente ao cliente
+  localId?: string; // ATUALIZADO: era suiteId, agora é localId - null = equipamento não associado
   tipoEquipamentoId: string;
   modeloId?: string;
   firmwareId?: string;
@@ -161,13 +182,13 @@ export interface UsuarioEcxus {
   updatedAt: string;
 }
 
-// ===== CHAMADOS (ESTRUTURA CORRETA) =====
+// ===== CHAMADOS (ESTRUTURA ATUALIZADA) =====
 
 export interface Chamado {
   id: string;
   // Informações do cliente
   clienteId: string;
-  suiteId?: string; // opcional - pode ser chamado geral
+  localId?: string; // ATUALIZADO: era suiteId, agora é localId - opcional, pode ser chamado geral
   equipamentoId?: string; // opcional - pode não estar relacionado a equipamento específico
   
   // Informações do problema
@@ -196,7 +217,7 @@ export interface Chamado {
   
   // Relacionamentos
   cliente?: Cliente;
-  suite?: Suite;
+  local?: Local; // ATUALIZADO: era suite, agora é local
   equipamento?: Equipamento;
   abertoPorUsuario?: UsuarioEcxus;
   responsavel?: UsuarioEcxus;
@@ -317,13 +338,35 @@ export interface BreadcrumbItem {
 export interface HierarquiaInfo {
   grupoEmpresarial?: { id: string; nome: string };
   cliente: { id: string; nome: string };
-  suite?: { id: string; numero: string };
+  local?: { id: string; numero: string }; // ATUALIZADO: era suite, agora é local
 }
 
-// ===== COMPATIBILIDADE =====
+// ===== COMPATIBILIDADE TEMPORÁRIA =====
 
-/** @deprecated Use Cliente - mantido para compatibilidade */
+/** @deprecated Use Local - mantido para compatibilidade temporária durante migração */
+export type Suite = Local;
+
+/** @deprecated Use DashboardData['resumo'] - mantido para compatibilidade */
 export type DashboardStats = DashboardData['resumo'];
 
-// NOTA: UnidadeCliente foi removida - não existe mais na nova estrutura
-// A hierarquia agora é: GrupoEmpresarial → Cliente → Suite
+// ===== NOTAS DE MIGRAÇÃO =====
+
+/*
+MIGRAÇÃO SUITE → LOCAL:
+
+1. ✅ Suite renomeada para Local
+2. ✅ Adicionado TipoLocal com tipos pré-definidos
+3. ✅ Campo tipoLocalId obrigatório em Local
+4. ✅ Campo categoriaSuiteId opcional (só quando tipoLocalId = "Suite")
+5. ✅ Equipamento.suiteId → Equipamento.localId
+6. ✅ Chamado.suiteId → Chamado.localId
+7. ✅ Cliente.suites → Cliente.locais
+8. ✅ Mantida compatibilidade temporária com alias Suite = Local
+
+HIERARQUIA ATUALIZADA:
+GrupoEmpresarial → Cliente → Local (com TipoLocal)
+
+REGRA DE NEGÓCIO:
+- Se Local.tipoLocalId = "Suite" → deve ter categoriaSuiteId preenchido
+- Se Local.tipoLocalId ≠ "Suite" → categoriaSuiteId deve ser null/undefined
+*/
