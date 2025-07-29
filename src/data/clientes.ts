@@ -11,11 +11,12 @@ export const clientes: Cliente[] = [
     enderecoId: 'endereco-001',
     grupoEmpresarialId: 'grupo-001',
     ativo: true,
-    suites: [
+    locais: [
       // 10 suítes Standard
       ...Array.from({ length: 10 }, (_, i) => ({
-        id: `suite-001-${String(i + 1).padStart(2, '0')}`,
+        id: `local-001-${String(i + 1).padStart(2, '0')}`,
         clienteId: 'cliente-001',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-001',
         numero: String(101 + i),
         ativo: true,
@@ -25,8 +26,9 @@ export const clientes: Cliente[] = [
       })),
       // 4 suítes Luxo
       ...Array.from({ length: 4 }, (_, i) => ({
-        id: `suite-001-${String(i + 11).padStart(2, '0')}`,
+        id: `local-001-${String(i + 11).padStart(2, '0')}`,
         clienteId: 'cliente-001',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-002',
         numero: String(201 + i),
         ativo: true,
@@ -36,8 +38,9 @@ export const clientes: Cliente[] = [
       })),
       // 1 suíte Presidencial
       {
-        id: 'suite-001-15',
+        id: 'local-001-15',
         clienteId: 'cliente-001',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-003',
         numero: '301',
         ativo: true,
@@ -58,11 +61,12 @@ export const clientes: Cliente[] = [
     enderecoId: 'endereco-002',
     grupoEmpresarialId: 'grupo-001',
     ativo: true,
-    suites: [
+    locais: [
       // 8 suítes Standard
       ...Array.from({ length: 8 }, (_, i) => ({
-        id: `suite-002-${String(i + 1).padStart(2, '0')}`,
+        id: `local-002-${String(i + 1).padStart(2, '0')}`,
         clienteId: 'cliente-002',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-001',
         numero: String(101 + i),
         ativo: true,
@@ -72,8 +76,9 @@ export const clientes: Cliente[] = [
       })),
       // 3 suítes Luxo
       ...Array.from({ length: 3 }, (_, i) => ({
-        id: `suite-002-${String(i + 9).padStart(2, '0')}`,
+        id: `local-002-${String(i + 9).padStart(2, '0')}`,
         clienteId: 'cliente-002',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-002',
         numero: String(201 + i),
         ativo: true,
@@ -83,8 +88,9 @@ export const clientes: Cliente[] = [
       })),
       // 1 suíte Presidencial
       {
-        id: 'suite-002-12',
+        id: 'local-002-12',
         clienteId: 'cliente-002',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-003',
         numero: '301',
         ativo: true,
@@ -105,11 +111,12 @@ export const clientes: Cliente[] = [
     enderecoId: 'endereco-003',
     grupoEmpresarialId: 'grupo-001',
     ativo: true,
-    suites: [
+    locais: [
       // 7 suítes Standard
       ...Array.from({ length: 7 }, (_, i) => ({
-        id: `suite-003-${String(i + 1).padStart(2, '0')}`,
+        id: `local-003-${String(i + 1).padStart(2, '0')}`,
         clienteId: 'cliente-003',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-001',
         numero: String(101 + i),
         ativo: true,
@@ -119,8 +126,9 @@ export const clientes: Cliente[] = [
       })),
       // 3 suítes Luxo
       ...Array.from({ length: 3 }, (_, i) => ({
-        id: `suite-003-${String(i + 8).padStart(2, '0')}`,
+        id: `local-003-${String(i + 8).padStart(2, '0')}`,
         clienteId: 'cliente-003',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-002',
         numero: String(201 + i),
         ativo: true,
@@ -141,11 +149,12 @@ export const clientes: Cliente[] = [
     enderecoId: 'endereco-004',
     grupoEmpresarialId: 'grupo-001',
     ativo: true,
-    suites: [
+    locais: [
       // 6 suítes Standard
       ...Array.from({ length: 6 }, (_, i) => ({
-        id: `suite-004-${String(i + 1).padStart(2, '0')}`,
+        id: `local-004-${String(i + 1).padStart(2, '0')}`,
         clienteId: 'cliente-004',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-001',
         numero: String(101 + i),
         ativo: true,
@@ -155,8 +164,9 @@ export const clientes: Cliente[] = [
       })),
       // 2 suítes Hidro
       ...Array.from({ length: 2 }, (_, i) => ({
-        id: `suite-004-${String(i + 7).padStart(2, '0')}`,
+        id: `local-004-${String(i + 7).padStart(2, '0')}`,
         clienteId: 'cliente-004',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-004',
         numero: String(201 + i),
         ativo: true,
@@ -178,11 +188,12 @@ export const clientes: Cliente[] = [
     enderecoId: 'endereco-005',
     grupoEmpresarialId: 'grupo-002',
     ativo: true,
-    suites: [
+    locais: [
       // 10 suítes Standard
       ...Array.from({ length: 10 }, (_, i) => ({
-        id: `suite-005-${String(i + 1).padStart(2, '0')}`,
+        id: `local-005-${String(i + 1).padStart(2, '0')}`,
         clienteId: 'cliente-005',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-001',
         numero: String(101 + i),
         ativo: true,
@@ -192,8 +203,9 @@ export const clientes: Cliente[] = [
       })),
       // 4 suítes Luxo
       ...Array.from({ length: 4 }, (_, i) => ({
-        id: `suite-005-${String(i + 11).padStart(2, '0')}`,
+        id: `local-005-${String(i + 11).padStart(2, '0')}`,
         clienteId: 'cliente-005',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-002',
         numero: String(201 + i),
         ativo: true,
@@ -214,11 +226,12 @@ export const clientes: Cliente[] = [
     enderecoId: 'endereco-006',
     grupoEmpresarialId: 'grupo-002',
     ativo: true,
-    suites: [
+    locais: [
       // 8 suítes Luxo
       ...Array.from({ length: 8 }, (_, i) => ({
-        id: `suite-006-${String(i + 1).padStart(2, '0')}`,
+        id: `local-006-${String(i + 1).padStart(2, '0')}`,
         clienteId: 'cliente-006',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-002',
         numero: String(101 + i),
         ativo: true,
@@ -228,8 +241,9 @@ export const clientes: Cliente[] = [
       })),
       // 4 suítes Presidencial
       ...Array.from({ length: 4 }, (_, i) => ({
-        id: `suite-006-${String(i + 9).padStart(2, '0')}`,
+        id: `local-006-${String(i + 9).padStart(2, '0')}`,
         clienteId: 'cliente-006',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-003',
         numero: String(301 + i),
         ativo: true,
@@ -250,11 +264,12 @@ export const clientes: Cliente[] = [
     email: 'contato@passionoeste.com.br',
     enderecoId: 'endereco-007',
     ativo: true,
-    suites: [
+    locais: [
       // 12 suítes Standard
       ...Array.from({ length: 12 }, (_, i) => ({
-        id: `suite-007-${String(i + 1).padStart(2, '0')}`,
+        id: `local-007-${String(i + 1).padStart(2, '0')}`,
         clienteId: 'cliente-007',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-001',
         numero: String(101 + i),
         ativo: true,
@@ -264,8 +279,9 @@ export const clientes: Cliente[] = [
       })),
       // 4 suítes Presidencial
       ...Array.from({ length: 4 }, (_, i) => ({
-        id: `suite-007-${String(i + 13).padStart(2, '0')}`,
+        id: `local-007-${String(i + 13).padStart(2, '0')}`,
         clienteId: 'cliente-007',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-003',
         numero: String(301 + i),
         ativo: true,
@@ -285,11 +301,12 @@ export const clientes: Cliente[] = [
     email: 'contato@executivocentro.com.br',
     enderecoId: 'endereco-008',
     ativo: true,
-    suites: [
+    locais: [
       // 12 suítes Standard
       ...Array.from({ length: 12 }, (_, i) => ({
-        id: `suite-008-${String(i + 1).padStart(2, '0')}`,
+        id: `local-008-${String(i + 1).padStart(2, '0')}`,
         clienteId: 'cliente-008',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-001',
         numero: String(101 + i),
         ativo: true,
@@ -299,8 +316,9 @@ export const clientes: Cliente[] = [
       })),
       // 6 suítes Luxo
       ...Array.from({ length: 6 }, (_, i) => ({
-        id: `suite-008-${String(i + 13).padStart(2, '0')}`,
+        id: `local-008-${String(i + 13).padStart(2, '0')}`,
         clienteId: 'cliente-008',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-002',
         numero: String(201 + i),
         ativo: true,
@@ -320,11 +338,12 @@ export const clientes: Cliente[] = [
     email: 'contato@dreams.com.br',
     enderecoId: 'endereco-009',
     ativo: true,
-    suites: [
+    locais: [
       // 6 suítes Standard
       ...Array.from({ length: 6 }, (_, i) => ({
-        id: `suite-009-${String(i + 1).padStart(2, '0')}`,
+        id: `local-009-${String(i + 1).padStart(2, '0')}`,
         clienteId: 'cliente-009',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-001',
         numero: String(101 + i),
         ativo: true,
@@ -334,8 +353,9 @@ export const clientes: Cliente[] = [
       })),
       // 3 suítes Hidro
       ...Array.from({ length: 3 }, (_, i) => ({
-        id: `suite-009-${String(i + 7).padStart(2, '0')}`,
+        id: `local-009-${String(i + 7).padStart(2, '0')}`,
         clienteId: 'cliente-009',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-004',
         numero: String(201 + i),
         ativo: true,
@@ -355,11 +375,12 @@ export const clientes: Cliente[] = [
     email: 'contato@villaromance.com.br',
     enderecoId: 'endereco-010',
     ativo: true,
-    suites: [
+    locais: [
       // 4 suítes Luxo
       ...Array.from({ length: 4 }, (_, i) => ({
-        id: `suite-010-${String(i + 1).padStart(2, '0')}`,
+        id: `local-010-${String(i + 1).padStart(2, '0')}`,
         clienteId: 'cliente-010',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-002',
         numero: String(101 + i),
         ativo: true,
@@ -369,8 +390,9 @@ export const clientes: Cliente[] = [
       })),
       // 2 suítes Presidencial
       ...Array.from({ length: 2 }, (_, i) => ({
-        id: `suite-010-${String(i + 5).padStart(2, '0')}`,
+        id: `local-010-${String(i + 5).padStart(2, '0')}`,
         clienteId: 'cliente-010',
+        tipoLocalId: 'tipo-local-suite',
         categoriaSuiteId: 'cat-003',
         numero: String(301 + i),
         ativo: true,
