@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
 import { Cliente, GrupoEmpresarial } from '@/types'
-import { clientes, gruposEmpresariais } from '@/data'
+import { clientes, gruposEmpresariais, locais } from '@/data'
 import { useAuth, ProtectedRoute } from '@/components/auth/auth-system'
 import { HierarquiaSelector, useHierarquiaSelector } from '@/components/ui/hierarquia-selector'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -66,6 +66,11 @@ function ClientesContent() {
     })
   }, [clientesData, searchTerm, grupoFiltro, statusFiltro])
 
+  // Função para obter contagem de locais do cliente
+  const getLocaisCount = (clienteId: string): number => {
+    return locais.filter(l => l.clienteId === clienteId).length
+  }
+
   // Função para obter nome do grupo empresarial
   const getNomeGrupo = (grupoId?: string): string => {
     if (!grupoId) return 'Independente'
@@ -79,8 +84,8 @@ function ClientesContent() {
     const ativos = clientesData.filter(c => c.ativo).length
     const comGrupo = clientesData.filter(c => c.grupoEmpresarialId).length
     const independentes = total - comGrupo
-    // Atualizado: usar 'locais' ao invés de 'suites'
-    const totalLocais = clientesData.reduce((acc, c) => acc + (c.locais?.length || 0), 0)
+    // Calcular locais corretamente usando a função getLocaisCount
+    const totalLocais = clientesData.reduce((acc, c) => acc + getLocaisCount(c.id), 0)
 
     return {
       total,
@@ -307,7 +312,7 @@ function ClientesContent() {
               <div className="flex items-center gap-2 text-sm">
                 <Building2 className="h-4 w-4 flex-shrink-0" />
                 <span className="font-medium">
-                  {cliente.locais?.length || 0} {(cliente.locais?.length || 0) === 1 ? 'local' : 'locais'}
+                  {getLocaisCount(cliente.id)} {getLocaisCount(cliente.id) === 1 ? 'local' : 'locais'}
                 </span>
               </div>
 
