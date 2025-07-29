@@ -104,8 +104,8 @@ function ChamadoDetalhesContent() {
   // O cliente já contém todas as informações necessárias
 
   const suite = useMemo(() => {
-    if (!chamado || !chamado.suiteId || !cliente) return null
-    return cliente.suites.find(s => s.id === chamado.suiteId)
+    if (!chamado || !chamado.localId || !cliente) return null
+    return cliente.locais.find(s => s.id === chamado.localId)
   }, [chamado, cliente])
 
   const equipamento = useMemo(() => {

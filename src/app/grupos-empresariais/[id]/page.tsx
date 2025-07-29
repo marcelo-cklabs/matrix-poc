@@ -86,7 +86,7 @@ function GrupoEmpresarialDetailsContent() {
     const suitesAtivas = suitesDoGrupo.filter(s => s.ativo).length
     
     const totalEquipamentos = equipamentosDoGrupo.length
-    const equipamentosAssociados = equipamentosDoGrupo.filter(e => e.suiteId).length
+    const equipamentosAssociados = equipamentosDoGrupo.filter(e => e.localId).length
     const equipamentosOrfaos = totalEquipamentos - equipamentosAssociados
     
     const totalChamados = chamadosDoGrupo.length

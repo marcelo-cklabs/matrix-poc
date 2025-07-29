@@ -14,7 +14,7 @@ import { clientes } from '@/data'
 
 export function StatusDebugComponent() {
   // Calcular estatísticas com a nova estrutura Cliente → Suite
-  const totalSuites = clientes.reduce((total, cliente) => total + cliente.suites.length, 0)
+  const totalSuites = clientes.reduce((total, cliente) => total + cliente.locais.length, 0)
   
   // Para calcular cidades únicas, vamos contar clientes únicos (cada cliente tem um endereço/cidade)
   const cidadesUnicas = new Set(clientes.map(c => c.enderecoId)).size
