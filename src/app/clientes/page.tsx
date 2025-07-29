@@ -79,15 +79,15 @@ function ClientesContent() {
     const ativos = clientesData.filter(c => c.ativo).length
     const comGrupo = clientesData.filter(c => c.grupoEmpresarialId).length
     const independentes = total - comGrupo
-    // Corrigido: usar 'suites' ao invés de 'unidadesCliente'
-    const totalSuites = clientesData.reduce((acc, c) => acc + (c.suites?.length || 0), 0)
+    // Atualizado: usar 'locais' ao invés de 'suites'
+    const totalLocais = clientesData.reduce((acc, c) => acc + (c.locais?.length || 0), 0)
 
     return {
       total,
       ativos,
       comGrupo,
       independentes,
-      totalSuites
+      totalLocais
     }
   }, [clientesData])
 
@@ -186,8 +186,8 @@ function ClientesContent() {
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Suítes</p>
-                <p className="text-2xl font-bold text-indigo-600">{estatisticas.totalSuites}</p>
+                <p className="text-sm text-muted-foreground">Locais</p>
+                <p className="text-2xl font-bold text-indigo-600">{estatisticas.totalLocais}</p>
               </div>
               <MapPin className="h-8 w-8 text-indigo-500" />
             </div>
@@ -307,7 +307,7 @@ function ClientesContent() {
               <div className="flex items-center gap-2 text-sm">
                 <Building2 className="h-4 w-4 flex-shrink-0" />
                 <span className="font-medium">
-                  {cliente.suites?.length || 0} {(cliente.suites?.length || 0) === 1 ? 'suíte' : 'suítes'}
+                  {cliente.locais?.length || 0} {(cliente.locais?.length || 0) === 1 ? 'local' : 'locais'}
                 </span>
               </div>
 

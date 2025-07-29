@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { clientes } from '../../../data/clientes'
-import { categoriasSuite, locais, tiposLocal } from '../../../data/mock-data' // ✅ ADICIONADO: tiposLocal
+import { categoriasSuite, locais, tiposLocal, equipamentos } from '../../../data/mock-data' // ✅ ADICIONADO: equipamentos
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../../components/ui/card'
 import { Button } from '../../../components/ui/button'
 import { Input } from '../../../components/ui/input'
@@ -95,7 +95,14 @@ export default function LocaisPage() {
   const totalLocais = locaisDoCliente.length
   const locaisAtivos = locaisDoCliente.filter(l => l.ativo).length
   const locaisInativos = locaisDoCliente.filter(l => !l.ativo).length
-  const totalEquipamentos = locaisDoCliente.reduce((acc, local) => acc + (local.equipamentos?.length || 0), 0)
+  
+  // Calcular equipamentos corretamente
+  const equipamentosDoCliente = useMemo(() => {
+    if (!selectedCliente) return []
+    return equipamentos.filter(e => e.clienteId === selectedCliente)
+  }, [selectedCliente])
+  
+  const totalEquipamentos = equipamentosDoCliente.length
 
   // Verificar se o tipo selecionado é Suite (para mostrar filtro de categoria)
   const tipoSelecionadoEhSuite = useMemo(() => {
@@ -348,6 +355,9 @@ export default function LocaisPage() {
               const tipoNome = tipoLocal?.nome || 'Tipo desconhecido'
               const ehSuite = tipoLocal?.nome === 'Suite'
               
+              // Buscar equipamentos deste local
+              const equipamentosDoLocal = equipamentosDoCliente.filter(e => e.localId === local.id)
+              
               return (
                 <Card key={local.id} className="hover:shadow-md transition-shadow">
                   <CardContent className="pt-6">
@@ -375,7 +385,7 @@ export default function LocaisPage() {
                             
                             <Badge variant="outline">
                               <Monitor className="h-3 w-3 mr-1" />
-                              {local.equipamentos?.length || 0} equipamentos
+                              {equipamentosDoLocal.length} equipamentos
                             </Badge>
                           </div>
                         </div>
@@ -384,12 +394,27 @@ export default function LocaisPage() {
                           <p className="text-muted-foreground mb-2">{local.descricao}</p>
                         )}
                         
-                        <div className="text-xs text-muted-foreground space-y-1">
-                          <p>Tipo: {tipoLocal?.descricao || 'Descrição não disponível'}</p>
-                          {ehSuite && categoria && (
-                            <p>Categoria: {categoria.descricao}</p>
-                          )}
-                        </div>
+                        {equipamentosDoLocal.length > 0 && (
+                          <div className="text-xs text-muted-foreground mt-2">
+                            <p className="font-medium mb-1">Equipamentos ({equipamentosDoLocal.length}):</p>
+                            <div className="space-y-0.5">
+                              {equipamentosDoLocal.slice(0, 3).map(eq => (
+                                <div key={eq.id} className="flex items-center gap-1">
+                                  <span className="w-1 h-1 bg-muted-foreground rounded-full"></span>
+                                  <span className="truncate">{eq.codigo}</span>
+                                  {eq.defeito && (
+                                    <Badge variant="destructive" className="text-xs px-1 py-0">Defeito</Badge>
+                                  )}
+                                </div>
+                              ))}
+                              {equipamentosDoLocal.length > 3 && (
+                                <div className="text-muted-foreground text-xs">
+                                  + {equipamentosDoLocal.length - 3} equipamentos
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex gap-2">
