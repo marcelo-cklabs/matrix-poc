@@ -25,7 +25,7 @@ import {
   chamados, 
   gruposEmpresariais, 
   clientes, 
-  suites, // Corrigido: removido unidadesCliente
+  locais, // ✅ ATUALIZADO: era suites, agora é locais
   equipamentos 
 } from '@/data'
 import Link from 'next/link'
@@ -48,10 +48,10 @@ function EditarChamadoContent() {
   const {
     grupoSelecionado,
     clienteSelecionado,
-    suiteSelecionada,
+    localSelecionado, // ✅ ATUALIZADO: era suiteSelecionada
     setGrupoSelecionado,
     setClienteSelecionado,
-    setSuiteSelecionada,
+    setLocalSelecionado, // ✅ ATUALIZADO: era setSuiteSelecionada
     hierarquiaValida
   } = useHierarquiaSelector()
 
@@ -103,26 +103,26 @@ function EditarChamadoContent() {
       setEmailContato(chamado.emailContato || '')
       setEquipamentoId(chamado.equipamentoId || '')
       
-      // Configurar hierarquia - CORRIGIDO: removido unidadeSelecionada
+      // Configurar hierarquia
       const cliente = clientes.find(c => c.id === chamado.clienteId)
       if (cliente) {
         setGrupoSelecionado(cliente.grupoEmpresarialId)
         setClienteSelecionado(chamado.clienteId)
-        setSuiteSelecionada(chamado.suiteId)
+        setLocalSelecionado(chamado.localId) // ✅ ATUALIZADO: era chamado.suiteId
       }
       
       setChamadoCarregado(true)
     }
-  }, [chamado, chamadoCarregado, setGrupoSelecionado, setClienteSelecionado, setSuiteSelecionada])
+  }, [chamado, chamadoCarregado, setGrupoSelecionado, setClienteSelecionado, setLocalSelecionado])
 
   // Obter equipamentos do cliente selecionado - CORRIGIDO
   const equipamentosDisponiveis = clienteSelecionado 
     ? equipamentos.filter(eq => eq.clienteId === clienteSelecionado)
     : []
 
-  // Obter equipamentos da suíte selecionada
-  const equipamentosSuite = suiteSelecionada 
-    ? equipamentosDisponiveis.filter(eq => eq.suiteId === suiteSelecionada)
+  // Obter equipamentos do local selecionado
+  const equipamentosLocal = localSelecionado 
+    ? equipamentosDisponiveis.filter(eq => eq.localId === localSelecionado)
     : []
 
   if (!chamado) {
@@ -221,11 +221,11 @@ function EditarChamadoContent() {
       // Simular envio para API
       await new Promise(resolve => setTimeout(resolve, 1500))
 
-      // Dados atualizados do chamado - CORRIGIDO: removido unidadeClienteId
+      // Dados atualizados do chamado
       const chamadoAtualizado = {
         ...chamado,
         clienteId: clienteSelecionado,
-        suiteId: suiteSelecionada || undefined,
+        localId: localSelecionado || undefined, // ✅ ATUALIZADO: era suiteId
         equipamentoId: equipamentoId || undefined,
         titulo: titulo.trim(),
         descricao: descricao.trim(),
@@ -274,18 +274,18 @@ function EditarChamadoContent() {
         {/* Formulário Principal */}
         <div className="lg:col-span-2 space-y-6">
           
-          {/* Seleção Hierárquica - CORRIGIDO: removido unidadesCliente e onUnidadeChange */}
+          {/* Seleção Hierárquica */}
           <HierarquiaSelector
             gruposEmpresariais={gruposEmpresariais}
             clientes={clientes}
-            suites={suites}
+            locais={locais} // ✅ ATUALIZADO: era suites
             grupoSelecionado={grupoSelecionado}
             clienteSelecionado={clienteSelecionado}
-            suiteSelecionada={suiteSelecionada}
+            localSelecionado={localSelecionado} // ✅ ATUALIZADO: era suiteSelecionada
             onGrupoChange={setGrupoSelecionado}
             onClienteChange={setClienteSelecionado}
-            onSuiteChange={setSuiteSelecionada}
-            incluirSuite={true}
+            onLocalChange={setLocalSelecionado} // ✅ ATUALIZADO: era onSuiteChange/setSuiteSelecionada
+            incluirLocal={true} // ✅ ATUALIZADO: era incluirSuite
             mostrarTitulo={true}
             compacto={false}
           />
@@ -391,7 +391,7 @@ function EditarChamadoContent() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">Nenhum equipamento específico</SelectItem>
-                      {(suiteSelecionada ? equipamentosSuite : equipamentosDisponiveis).map(equipamento => (
+                      {(localSelecionado ? equipamentosLocal : equipamentosDisponiveis).map(equipamento => (
                         <SelectItem key={equipamento.id} value={equipamento.id}>
                           {equipamento.codigo} - {equipamento.tipoEquipamentoId}
                         </SelectItem>

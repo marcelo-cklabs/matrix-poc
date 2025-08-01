@@ -3,16 +3,18 @@
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { Cliente, GrupoEmpresarial, Chamado, Equipamento, Suite } from '@/types'
+import { Cliente, GrupoEmpresarial, Chamado, Equipamento, Local } from '@/types'
 import { 
   clientes, 
-  suites, 
+  locais, 
   gruposEmpresariais, 
   chamados, 
   equipamentos,
   cidades,
   estados,
-  enderecos
+  enderecos,
+  tiposLocal,
+  categoriasSuite
 } from '@/data'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -62,9 +64,9 @@ function ClienteDetailsContent() {
     return gruposEmpresariais.find(g => g.id === cliente.grupoEmpresarialId)
   }, [cliente])
 
-  // Buscar suítes do cliente
-  const suitesDoCliente = useMemo(() => {
-    return suites.filter(s => s.clienteId === clienteId)
+  // Buscar locais do cliente
+  const locaisDoCliente = useMemo(() => {
+    return locais.filter(l => l.clienteId === clienteId)
   }, [clienteId])
 
   // Buscar chamados do cliente
@@ -86,10 +88,10 @@ function ClienteDetailsContent() {
     const chamadosFechados = chamadosDoCliente.filter(c => c.status === 'fechado').length
     
     const totalEquipamentos = equipamentosDoCliente.length
-    const equipamentosAssociados = equipamentosDoCliente.filter(e => e.suiteId).length
+    const equipamentosAssociados = equipamentosDoCliente.filter(e => e.localId).length
     const equipamentosLivres = totalEquipamentos - equipamentosAssociados
     
-    const totalSuites = suitesDoCliente.length
+    const totalLocais = locaisDoCliente.length
 
     return {
       totalChamados,
@@ -100,9 +102,9 @@ function ClienteDetailsContent() {
       totalEquipamentos,
       equipamentosAssociados,
       equipamentosLivres,
-      totalSuites
+      totalLocais
     }
-  }, [chamadosDoCliente, equipamentosDoCliente, suitesDoCliente])
+  }, [chamadosDoCliente, equipamentosDoCliente, locaisDoCliente])
 
   // Função para obter nome da cidade através do endereço
   const getNomeCidade = (enderecoId: string) => {
@@ -194,7 +196,7 @@ function ClienteDetailsContent() {
           )}
           <Button size="sm">
             <Plus className="h-4 w-4 mr-2" />
-            Nova Suíte
+            Novo Local
           </Button>
         </div>
       </div>
@@ -216,13 +218,13 @@ function ClienteDetailsContent() {
           </CardContent>
         </Card>
 
-        {/* Suítes */}
+        {/* Locais */}
         <Card>
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-muted-foreground">Suítes</p>
-                <p className="text-2xl font-bold">{estatisticas.totalSuites}</p>
+                <p className="text-sm text-muted-foreground">Locais</p>
+                <p className="text-2xl font-bold">{estatisticas.totalLocais}</p>
               </div>
               <Users className="h-8 w-8 text-green-500" />
             </div>
@@ -391,83 +393,110 @@ function ClienteDetailsContent() {
         </div>
       </div>
 
-      {/* Lista de Suítes */}
+      {/* Lista de Locais */}
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
               <Users className="h-5 w-5" />
-              Suítes ({suitesDoCliente.length})
+              Locais ({locaisDoCliente.length})
             </CardTitle>
             <Button size="sm">
               <Plus className="h-4 w-4 mr-2" />
-              Adicionar Suíte
+              Adicionar Local
             </Button>
           </div>
         </CardHeader>
         <CardContent>
-          {suitesDoCliente.length === 0 ? (
+          {locaisDoCliente.length === 0 ? (
             <div className="text-center py-8">
               <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <h3 className="text-lg font-medium text-foreground mb-2">
-                Nenhuma suíte cadastrada
+                Nenhum local cadastrado
               </h3>
               <p className="text-muted-foreground mb-4">
-                Este cliente ainda não possui suítes cadastradas no sistema.
+                Este cliente ainda não possui locais cadastrados no sistema.
               </p>
               <Button>
                 <Plus className="h-4 w-4 mr-2" />
-                Adicionar primeira suíte
+                Adicionar primeiro local
               </Button>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {suitesDoCliente.map((suite) => (
-                <Card key={suite.id} className="hover:shadow-md transition-shadow">
-                  <CardContent className="pt-4">
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between">
-                        <h4 className="font-medium text-foreground text-lg">
-                          Suíte {suite.numero}
-                        </h4>
-                        <Badge variant="secondary" className="text-xs">
-                          {suite.categoria?.nome || 'N/A'}
-                        </Badge>
-                      </div>
-                      
-                      <div className="text-sm text-muted-foreground space-y-1">
-                        {suite.descricao && (
-                          <p className="line-clamp-2">
-                            {suite.descricao}
+              {locaisDoCliente.map((local) => {
+                const tipoLocal = tiposLocal.find(t => t.id === local.tipoLocalId)
+                const categoria = local.categoriaSuiteId ? categoriasSuite.find(c => c.id === local.categoriaSuiteId) : null
+                const equipamentosNoLocal = equipamentosDoCliente.filter(e => e.localId === local.id)
+                
+                return (
+                  <Card key={local.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="pt-4">
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between">
+                          <h4 className="font-medium text-foreground text-lg">
+                            {tipoLocal?.nome || 'Local'} {local.numero}
+                          </h4>
+                          <div className="flex flex-col gap-1">
+                            <Badge variant="outline" className="text-xs">
+                              {tipoLocal?.nome || 'N/A'}
+                            </Badge>
+                            {categoria && (
+                              <Badge variant="secondary" className="text-xs">
+                                {categoria.nome}
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                        
+                        <div className="text-sm text-muted-foreground space-y-1">
+                          {local.descricao && (
+                            <p className="line-clamp-2">
+                              {local.descricao}
+                            </p>
+                          )}
+                          <p className="flex items-center gap-1">
+                            <Monitor className="h-3 w-3" />
+                            {equipamentosNoLocal.length} equipamentos
                           </p>
-                        )}
-                        <p className="flex items-center gap-1">
-                          <Monitor className="h-3 w-3" />
-                          {equipamentosDoCliente.filter(e => e.suiteId === suite.id).length} equipamentos
-                        </p>
-                      </div>
-                      
-                      <div className="flex items-center justify-between pt-2">
-                        <Badge variant={suite.ativo ? 'default' : 'secondary'} className="text-xs">
-                          {suite.ativo ? 'Ativo' : 'Inativo'}
-                        </Badge>
-                        <div className="flex gap-1">
-                          <Link href={`/clientes/${cliente.id}/suites/${suite.id}`}>
-                            <Button variant="ghost" size="sm" title="Ver detalhes">
-                              <ExternalLink className="h-3 w-3" />
-                            </Button>
-                          </Link>
-                          {isGerente && (
-                            <Button variant="ghost" size="sm" title="Editar suíte">
-                              <Settings className="h-3 w-3" />
-                            </Button>
+                          {equipamentosNoLocal.length > 0 && (
+                            <div className="text-xs">
+                              {equipamentosNoLocal.slice(0, 2).map(eq => (
+                                <div key={eq.id} className="truncate">
+                                  • {eq.codigo}
+                                </div>
+                              ))}
+                              {equipamentosNoLocal.length > 2 && (
+                                <div className="text-muted-foreground">
+                                  + {equipamentosNoLocal.length - 2} mais
+                                </div>
+                              )}
+                            </div>
                           )}
                         </div>
+                        
+                        <div className="flex items-center justify-between pt-2">
+                          <Badge variant={local.ativo ? 'default' : 'secondary'} className="text-xs">
+                            {local.ativo ? 'Ativo' : 'Inativo'}
+                          </Badge>
+                          <div className="flex gap-1">
+                            <Link href={`/clientes/${cliente.id}/locais/${local.id}`}>
+                              <Button variant="ghost" size="sm" title="Ver detalhes">
+                                <ExternalLink className="h-3 w-3" />
+                              </Button>
+                            </Link>
+                            {isGerente && (
+                              <Button variant="ghost" size="sm" title="Editar local">
+                                <Settings className="h-3 w-3" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                    </CardContent>
+                  </Card>
+                )
+              })}
             </div>
           )}
         </CardContent>

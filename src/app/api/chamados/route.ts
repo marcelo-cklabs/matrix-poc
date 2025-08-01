@@ -12,7 +12,7 @@ export async function GET() {
     const chamadosFormatados = chamados.map(chamado => ({
       id: chamado.id,
       clienteId: chamado.clienteId,
-      suiteId: chamado.suiteId,
+      localId: chamado.localId,
       titulo: chamado.titulo,
       descricao: chamado.descricao,
       status: chamado.status,

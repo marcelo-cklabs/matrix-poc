@@ -6,7 +6,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-001',
     clienteId: 'cliente-001', // Getan Veracruz
-    suiteId: 'suite-001-05',
+    localId: 'suite-001-05',
     equipamentoId: 'equip-015',
     titulo: 'Painel Rio 2 Slim não responde ao comando "Uso"',
     descricao: 'Cliente relata que o painel da suíte 105 (MAC: 00-04-A3-A7-1C-88) não está mudando o estado para "Uso" quando solicitado pelo Automo. LED do painel aceso normalmente, mas não há resposta TCP. IP do equipamento: 192.168.1.105',
@@ -59,7 +59,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-003',
     clienteId: 'cliente-003', // Getan Aparecida
-    suiteId: 'suite-003-02',
+    localId: 'suite-003-02',
     equipamentoId: 'equip-032',
     titulo: 'Erro no Automo ao lançar venda para suíte em uso',
     descricao: 'Sistema Automo exibindo mensagem "Erro ao processar venda - Suíte já em uso" ao tentar lançar consumo na suíte 102. Suíte está corretamente em estado "Uso" mas sistema não permite lançamentos. Painel Mobee funcionando normalmente.',
@@ -86,7 +86,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-004',
     clienteId: 'cliente-005', // Motel Coliseum
-    suiteId: 'suite-005-08',
+    localId: 'suite-005-08',
     equipamentoId: 'equip-089',
     titulo: 'Painel Mobee com tela piscando',
     descricao: 'Painel Mobee da suíte 208 apresentando tela com brilho piscando constantemente. Touch screen funciona normalmente, mas display está com defeito visual. Cliente reclama do incômodo luminoso.',
@@ -139,7 +139,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-006',
     clienteId: 'cliente-001',
-    suiteId: 'suite-001-03',
+    localId: 'suite-001-03',
     equipamentoId: 'equip-013',
     titulo: 'Atualização firmware Rio 2 Slim concluída',
     descricao: 'Atualização de firmware da versão V8 para V9 realizada com sucesso.',
@@ -192,7 +192,7 @@ export const chamados: Chamado[] = [
   ...Array.from({ length: 18 }, (_, i) => ({
     id: `chamado-${String(i + 8).padStart(3, '0')}`,
     clienteId: ['cliente-003', 'cliente-004', 'cliente-005', 'cliente-006', 'cliente-007', 'cliente-008', 'cliente-009', 'cliente-010'][i % 8],
-    suiteId: i % 3 === 0 ? `suite-${String((i % 8) + 1).padStart(3, '0')}-${String((i % 10) + 1).padStart(2, '0')}` : undefined,
+    localId: i % 3 === 0 ? `suite-${String((i % 8) + 1).padStart(3, '0')}-${String((i % 10) + 1).padStart(2, '0')}` : undefined,
     equipamentoId: i % 2 === 0 ? `equip-${String((i % 100) + 50).padStart(3, '0')}` : undefined,
     titulo: [
       'Troca de painel Mobee defeituoso',
@@ -233,7 +233,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-046',
     clienteId: 'cliente-008', // Hotel Executivo Centro
-    suiteId: 'suite-008-12',
+    localId: 'suite-008-12',
     equipamentoId: 'equip-156',
     titulo: 'Rio 2 Slim não libera energia após comando "Uso"',
     descricao: 'Painel Rio 2 Slim (MAC: 00-04-A3-B2-4F-91) da suíte 212 recebe comando para estado "Uso" via Automo Energy mas não está liberando energia elétrica. Apenas iluminação permanece ativa. IP: 192.168.1.212',
@@ -280,7 +280,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-048',
     clienteId: 'cliente-006', // Coliseum Premium
-    suiteId: 'suite-006-04',
+    localId: 'suite-006-04',
     equipamentoId: 'equip-124',
     titulo: 'Mobee Android não responde a comandos TCP',
     descricao: 'Painel Mobee Android da suíte 304 não está respondendo a comandos TCP enviados pelo Automo Energy. Ping para IP 192.168.1.304 retorna timeout. Painel liga normalmente mas sem comunicação.',
@@ -326,7 +326,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-050',
     clienteId: 'cliente-009', // Motel Dreams
-    suiteId: 'suite-009-03',
+    localId: 'suite-009-03',
     equipamentoId: 'equip-178',
     titulo: 'Central não envia comandos para painel específico',
     descricao: 'Central de Automação não consegue enviar comandos para painel da suíte 203 (IP: 192.168.1.203). Outros painéis funcionam normalmente. Possível problema de roteamento interno ou conflito de IP.',
@@ -352,7 +352,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-051',
     clienteId: 'cliente-002', // Getan Novo Mundo
-    suiteId: 'suite-002-07',
+    localId: 'suite-002-07',
     equipamentoId: 'equip-067',
     titulo: 'Painel Mobee com botões não responsivos',
     descricao: 'Painel Mobee da suíte 207 apresenta botões físicos sem resposta ao toque. Tela touch funciona normalmente, mas botões laterais não executam ações. Cliente precisa usar apenas touch screen.',
@@ -393,7 +393,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-053',
     clienteId: 'cliente-003', // Getan Aparecida  
-    suiteId: 'suite-003-05',
+    localId: 'suite-003-05',
     equipamentoId: 'equip-098',
     titulo: 'Rio 2 Slim não alterna para estado "Limpeza"',
     descricao: 'Painel Rio 2 Slim da suíte 205 não consegue alterar para estado "Limpeza". Permanece em "Livre" mesmo após comando do Automo. MAC: 00-04-A3-C1-7E-33, IP: 192.168.1.205',
@@ -433,7 +433,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-055',
     clienteId: 'cliente-007', // Passion Setor Oeste
-    suiteId: 'suite-007-09',
+    localId: 'suite-007-09',
     equipamentoId: 'equip-145',
     titulo: 'Mobee 485 com comunicação RS485 instável',
     descricao: 'Painel Mobee 485 da suíte 309 apresenta comunicação RS485 intermitente. Comandos funcionam esporadicamente, necessário enviar múltiplas vezes. Possível problema no cabo ou interface.',
@@ -473,7 +473,7 @@ export const chamados: Chamado[] = [
   {
     id: 'chamado-057',
     clienteId: 'cliente-004', // Getan Senador Canedo
-    suiteId: 'suite-004-02',
+    localId: 'suite-004-02',
     equipamentoId: 'equip-076',
     titulo: 'Central com firmware desatualizado causando instabilidade',
     descricao: 'Central de Automação operando com firmware RIO2S_V8_231205, versão anterior causa reinicializações espontâneas. Necessário agendar atualização para versão mais recente.',

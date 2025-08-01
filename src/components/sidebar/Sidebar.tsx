@@ -21,7 +21,7 @@ import {
   List,
   AlertTriangle,
   Clock,
-  Bed,
+  MapPin,
   Tag
 } from 'lucide-react'
 
@@ -54,7 +54,8 @@ const menuItems: MenuItem[] = [
     children: [
       { icon: List, label: 'Lista de Clientes', href: '/clientes' },
       { icon: Plus, label: 'Cadastrar Cliente', href: '/clientes/novo', requiresRole: 'gerente_suporte' },
-      { icon: Bed, label: 'Gerenciar Suítes', href: '/clientes/suites' },
+      { icon: MapPin, label: 'Gerenciar Locais', href: '/clientes/locais' },
+      { icon: Plus, label: 'Tipos de Local', href: '/clientes/tipos-local' },
       { icon: Tag, label: 'Categorias de Suíte', href: '/clientes/categorias-suite' }
     ]
   },

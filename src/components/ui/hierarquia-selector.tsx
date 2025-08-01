@@ -8,7 +8,7 @@ import { Building2, MapPin, Users } from 'lucide-react'
 import { 
   GrupoEmpresarial, 
   Cliente, 
-  Suite,
+  Local,
   HierarquiaInfo 
 } from '@/types'
 
@@ -16,20 +16,20 @@ interface HierarquiaSelectorProps {
   // Dados para popular os selects
   gruposEmpresariais: GrupoEmpresarial[]
   clientes: Cliente[]
-  suites?: Suite[]
+  locais?: Local[]
   
   // Valores selecionados (controlado)
   grupoSelecionado?: string
   clienteSelecionado?: string
-  suiteSelecionada?: string
+  localSelecionado?: string
   
   // Callbacks para mudanças
   onGrupoChange?: (grupoId: string | undefined) => void
   onClienteChange?: (clienteId: string) => void
-  onSuiteChange?: (suiteId: string | undefined) => void
+  onLocalChange?: (localId: string | undefined) => void
   
   // Configurações
-  incluirSuite?: boolean
+  incluirLocal?: boolean
   obrigatorioCliente?: boolean
   mostrarTitulo?: boolean
   compacto?: boolean
@@ -41,14 +41,14 @@ interface HierarquiaSelectorProps {
 export function HierarquiaSelector({
   gruposEmpresariais,
   clientes,
-  suites = [],
+  locais = [],
   grupoSelecionado,
   clienteSelecionado,
-  suiteSelecionada,
+  localSelecionado,
   onGrupoChange,
   onClienteChange,
-  onSuiteChange,
-  incluirSuite = false,
+  onLocalChange,
+  incluirLocal = false,
   obrigatorioCliente = true,
   mostrarTitulo = true,
   compacto = false,
@@ -57,7 +57,7 @@ export function HierarquiaSelector({
   
   // Estados internos para filtros dinâmicos
   const [clientesFiltrados, setClientesFiltrados] = useState<Cliente[]>([])
-  const [suitesFiltradas, setSuitesFiltradas] = useState<Suite[]>([])
+  const [locaisFiltrados, setLocaisFiltrados] = useState<Local[]>([])
   
   // Estado de informações da hierarquia selecionada
   const [hierarquiaInfo, setHierarquiaInfo] = useState<HierarquiaInfo | null>(null)
@@ -80,43 +80,43 @@ export function HierarquiaSelector({
     }
   }, [grupoSelecionado, clientes, clienteSelecionado, onClienteChange])
 
-  // Filtrar suites quando cliente for selecionado
+  // Filtrar locais quando cliente for selecionado
   useEffect(() => {
     if (clienteSelecionado) {
       const cliente = clientes.find(c => c.id === clienteSelecionado)
-      const suitesDoCliente = cliente?.suites || []
-      setSuitesFiltradas(suitesDoCliente)
+      const locaisDoCliente = cliente?.locais || []
+      setLocaisFiltrados(locaisDoCliente)
       
-      // Reset suite se não for mais válida
-      if (onSuiteChange && suiteSelecionada) {
-        const suiteAindaValida = suitesDoCliente.some(s => s.id === suiteSelecionada)
-        if (!suiteAindaValida) {
-          onSuiteChange(undefined)
+      // Reset local se não for mais válido
+      if (onLocalChange && localSelecionado) {
+        const localAindaValido = locaisDoCliente.some(l => l.id === localSelecionado)
+        if (!localAindaValido) {
+          onLocalChange(undefined)
         }
       }
     } else {
-      setSuitesFiltradas([])
+      setLocaisFiltrados([])
     }
-  }, [clienteSelecionado, clientes, suiteSelecionada, onSuiteChange])
+  }, [clienteSelecionado, clientes, localSelecionado, onLocalChange])
 
   // Atualizar informações da hierarquia
   useEffect(() => {
     if (clienteSelecionado) {
       const cliente = clientes.find(c => c.id === clienteSelecionado)
       const grupo = grupoSelecionado ? gruposEmpresariais.find(g => g.id === grupoSelecionado) : undefined
-      const suite = suiteSelecionada ? suitesFiltradas.find(s => s.id === suiteSelecionada) : undefined
+      const local = localSelecionado ? locaisFiltrados.find(l => l.id === localSelecionado) : undefined
       
       if (cliente) {
         setHierarquiaInfo({
           grupoEmpresarial: grupo ? { id: grupo.id, nome: grupo.nome } : undefined,
           cliente: { id: cliente.id, nome: cliente.nome },
-          suite: suite ? { id: suite.id, numero: suite.numero } : undefined
+          local: local ? { id: local.id, numero: local.numero } : undefined
         })
       }
     } else {
       setHierarquiaInfo(null)
     }
-  }, [grupoSelecionado, clienteSelecionado, suiteSelecionada, gruposEmpresariais, clientes, suitesFiltradas])
+  }, [grupoSelecionado, clienteSelecionado, localSelecionado, gruposEmpresariais, clientes, locaisFiltrados])
 
   if (loading) {
     return (
@@ -222,40 +222,40 @@ export function HierarquiaSelector({
             </Select>
           </div>
 
-          {/* Suíte (Opcional, se incluirSuite = true) */}
-          {incluirSuite && (
+          {/* Local (Opcional, se incluirLocal = true) */}
+          {incluirLocal && (
             <div className="space-y-2">
-              <Label htmlFor="suite" className="flex items-center gap-2">
+              <Label htmlFor="local" className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                Suíte (Opcional)
+                Local (Opcional)
               </Label>
               <Select
-                value={suiteSelecionada || 'none'}
-                onValueChange={(value) => onSuiteChange?.(value === 'none' ? undefined : value)}
-                disabled={!clienteSelecionado || suitesFiltradas.length === 0}
+                value={localSelecionado || 'none'}
+                onValueChange={(value) => onLocalChange?.(value === 'none' ? undefined : value)}
+                disabled={!clienteSelecionado || locaisFiltrados.length === 0}
               >
-                <SelectTrigger id="suite">
+                <SelectTrigger id="local">
                   <SelectValue 
                     placeholder={
                       !clienteSelecionado 
                         ? "Selecione um cliente primeiro" 
-                        : suitesFiltradas.length === 0
-                        ? "Nenhuma suíte disponível"
-                        : "Selecione uma suíte..."
+                        : locaisFiltrados.length === 0
+                        ? "Nenhum local disponível"
+                        : "Selecione um local..."
                     } 
                   />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Nenhuma Suíte</SelectItem>
-                  {suitesFiltradas
-                    .filter(s => s.ativo)
-                    .map(suite => (
-                      <SelectItem key={suite.id} value={suite.id}>
+                  <SelectItem value="none">Nenhum Local</SelectItem>
+                  {locaisFiltrados
+                    .filter(l => l.ativo)
+                    .map(local => (
+                      <SelectItem key={local.id} value={local.id}>
                         <div className="flex flex-col">
-                          <span>Suíte {suite.numero}</span>
-                          {suite.descricao && (
+                          <span>Local {local.numero}</span>
+                          {local.descricao && (
                             <span className="text-xs text-muted-foreground">
-                              {suite.descricao}
+                              {local.descricao}
                             </span>
                           )}
                         </div>
@@ -281,9 +281,9 @@ export function HierarquiaSelector({
               <div>
                 <span className="font-medium">Cliente:</span> {hierarquiaInfo.cliente.nome}
               </div>
-              {hierarquiaInfo.suite && (
+              {hierarquiaInfo.local && (
                 <div>
-                  <span className="font-medium">Suíte:</span> {hierarquiaInfo.suite.numero}
+                  <span className="font-medium">Local:</span> {hierarquiaInfo.local.numero}
                 </div>
               )}
             </div>
@@ -298,31 +298,31 @@ export function HierarquiaSelector({
 export function useHierarquiaSelector() {
   const [grupoSelecionado, setGrupoSelecionado] = useState<string | undefined>()
   const [clienteSelecionado, setClienteSelecionado] = useState<string>('')
-  const [suiteSelecionada, setSuiteSelecionada] = useState<string | undefined>()
+  const [localSelecionado, setLocalSelecionado] = useState<string | undefined>()
 
   const resetHierarquia = () => {
     setGrupoSelecionado(undefined)
     setClienteSelecionado('')
-    setSuiteSelecionada(undefined)
+    setLocalSelecionado(undefined)
   }
 
   const setHierarquiaCompleta = (data: {
     grupo?: string
     cliente: string
-    suite?: string
+    local?: string
   }) => {
     setGrupoSelecionado(data.grupo)
     setClienteSelecionado(data.cliente)
-    setSuiteSelecionada(data.suite)
+    setLocalSelecionado(data.local)
   }
 
   return {
     grupoSelecionado,
     clienteSelecionado,
-    suiteSelecionada,
+    localSelecionado,
     setGrupoSelecionado,
     setClienteSelecionado,
-    setSuiteSelecionada,
+    setLocalSelecionado,
     resetHierarquia,
     setHierarquiaCompleta,
     hierarquiaValida: !!clienteSelecionado

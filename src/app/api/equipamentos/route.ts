@@ -15,7 +15,7 @@ export async function GET() {
       macAddress: equipamento.macAddress,
       tcpIp: equipamento.tcpIp,
       clienteId: equipamento.clienteId,
-      suiteId: equipamento.suiteId,
+      suiteId: equipamento.localId,
       tipoEquipamentoId: equipamento.tipoEquipamentoId,
       modeloId: equipamento.modeloId,
       firmwareId: equipamento.firmwareId,

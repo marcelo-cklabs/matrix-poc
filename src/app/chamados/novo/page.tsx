@@ -21,7 +21,7 @@ import {
   Monitor,
   FileText
 } from 'lucide-react'
-import { gruposEmpresariais, clientes, suites, equipamentos } from '@/data'
+import { gruposEmpresariais, clientes, locais, equipamentos } from '@/data'
 import Link from 'next/link'
 
 export default function NovoChamadoPage() {
@@ -38,10 +38,10 @@ function NovoChamadoContent() {
   const {
     grupoSelecionado,
     clienteSelecionado,
-    suiteSelecionada,
+    localSelecionado,
     setGrupoSelecionado,
     setClienteSelecionado,
-    setSuiteSelecionada,
+    setLocalSelecionado,
     hierarquiaValida
   } = useHierarquiaSelector()
 
@@ -65,8 +65,8 @@ function NovoChamadoContent() {
     : []
 
   // Obter equipamentos da suíte selecionada
-  const equipamentosSuite = suiteSelecionada 
-    ? equipamentosDisponiveis.filter(eq => eq.suiteId === suiteSelecionada)
+  const equipamentosSuite = localSelecionado 
+    ? equipamentosDisponiveis.filter(eq => eq.localId === localSelecionado)
     : []
 
   // Validar formulário
@@ -122,7 +122,7 @@ function NovoChamadoContent() {
       const novoChamado = {
         id: `chamado-${Date.now()}`,
         clienteId: clienteSelecionado,
-        suiteId: suiteSelecionada || undefined,
+        localId: localSelecionado || undefined,
         equipamentoId: equipamentoId || undefined,
         titulo: titulo.trim(),
         descricao: descricao.trim(),
@@ -179,14 +179,14 @@ function NovoChamadoContent() {
           <HierarquiaSelector
             gruposEmpresariais={gruposEmpresariais}
             clientes={clientes}
-            suites={suites}
+            locais={locais}
             grupoSelecionado={grupoSelecionado}
             clienteSelecionado={clienteSelecionado}
-            suiteSelecionada={suiteSelecionada}
+            localSelecionado={localSelecionado}
             onGrupoChange={setGrupoSelecionado}
             onClienteChange={setClienteSelecionado}
-            onSuiteChange={setSuiteSelecionada}
-            incluirSuite={true}
+            onLocalChange={setLocalSelecionado}
+            incluirLocal={true}
             mostrarTitulo={true}
             compacto={false}
           />
@@ -292,7 +292,7 @@ function NovoChamadoContent() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">Nenhum equipamento específico</SelectItem>
-                      {(suiteSelecionada ? equipamentosSuite : equipamentosDisponiveis).map(equipamento => (
+                      {(localSelecionado ? equipamentosSuite : equipamentosDisponiveis).map(equipamento => (
                         <SelectItem key={equipamento.id} value={equipamento.id}>
                           {equipamento.codigo} - {equipamento.tipoEquipamentoId}
                         </SelectItem>
@@ -384,13 +384,13 @@ function NovoChamadoContent() {
               )}
 
               {/* Suíte Selecionada */}
-              {suiteSelecionada && (
+              {localSelecionado && (
                 <div className="space-y-2">
                   <Label className="text-sm text-muted-foreground">Suíte</Label>
                   <div className="flex items-center gap-2">
                     <FileText className="h-4 w-4" />
                     <span className="text-sm">
-                      Suíte {clientes.find(c => c.id === clienteSelecionado)?.suites.find(s => s.id === suiteSelecionada)?.numero}
+                      Suíte {clientes.find(c => c.id === clienteSelecionado)?.locais.find(s => s.id === localSelecionado)?.numero}
                     </span>
                   </div>
                 </div>
