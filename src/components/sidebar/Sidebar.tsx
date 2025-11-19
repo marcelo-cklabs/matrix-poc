@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { cn } from '../../lib/utils'
 import { useAuth, PerfilUsuario } from '../auth/auth-system'
+import { ThemeToggle } from '../theme-toggle'
 import { 
   LayoutDashboard, 
   Users, 
@@ -225,12 +226,15 @@ export function Sidebar({ collapsed = false, onToggle }: SidebarProps) {
           </div>
         )}
         
-        <button
-          onClick={onToggle}
-          className="p-1 rounded-md hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground"
-        >
-          {collapsed ? <Menu className="h-4 w-4" /> : <X className="h-4 w-4" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            onClick={onToggle}
+            className="p-1 rounded-md hover:bg-sidebar-accent text-sidebar-foreground/70 hover:text-sidebar-foreground"
+          >
+            {collapsed ? <Menu className="h-4 w-4" /> : <X className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
 
       {/* Perfil do usuário (compacto) */}

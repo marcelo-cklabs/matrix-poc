@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppLayout } from '../components/AppLayout';
 import { AuthProvider } from '../components/auth/auth-system';
+import { ThemeProvider } from "../components/theme-provider";
 import { usuariosEcxus } from '../data';
 
 const geistSans = Geist({
@@ -31,9 +32,16 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <AuthProvider usuariosEcxus={usuariosEcxus}>
-          <AppLayout>
-            {children}
-          </AppLayout>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <AppLayout>
+              {children}
+            </AppLayout>
+          </ThemeProvider>
         </AuthProvider>
       </body>
     </html>
